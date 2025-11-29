@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI-BOS Nexus: Sovereign Governance for the Cognitive Enterprise</title>
+  <meta name="description" content="The world's first AI governance platform built by business executives + AI. Achieve AI Ascension and maintain absolute sovereignty.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --canvas: #040405;
+      --surface: #0f0f12;
+      --ink: #f8f8f8;
+      --accent: #ffd700;
+      --logic: #9ca3af;
+      --glow: rgba(255, 215, 0, 0.4);
+      --danger: #e31745;
+      --danger-bg: rgba(227, 23, 69, 0.08);
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+    body { font-family: "Inter", system-ui, sans-serif; background: var(--canvas); color: var(--ink); overflow-x: hidden; line-height: 1.7; }
+    .bg-noise { position: fixed; inset: 0; pointer-events: none; opacity: 0.04; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); z-index: 9999; }
+    
+    .panel { border: 1px solid transparent; background: var(--surface); box-shadow: 0 0 10px rgba(0,0,0,0.5); position: relative; border-radius: 0.75rem; }
+    .panel::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: var(--panel-gradient, linear-gradient(135deg, rgba(255,255,255,0.3), rgba(255,215,0,0.15) 50%, transparent)); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+    .panel-amber { --panel-gradient: linear-gradient(135deg, rgba(255,215,0,0.5), rgba(255,215,0,0.1) 50%, transparent); }
+    
+    .text-metallic { background: linear-gradient(180deg, #fff 0%, #f8f8f8 40%, #c5c5c5 80%, #9ca3af 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .text-accent { color: var(--accent); }
+    .muted { color: var(--logic); }
+    .mono { font-family: "JetBrains Mono", monospace; }
+    .center { text-align: center; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 0 3rem; }
+    @media (max-width: 768px) { .container { padding: 0 1.5rem; } }
+    
+    /* Nav */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 1rem 0; background: rgba(4,4,5,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,215,0,0.1); }
+    nav .container { display: flex; align-items: center; justify-content: space-between; }
+    .logo { display: flex; align-items: center; gap: 0.75rem; }
+    .logo svg { width: 40px; height: 40px; }
+    .logo-text { font-size: 1.5rem; font-weight: 700; letter-spacing: 0.05em; color: var(--accent); }
+    .nav-links { display: flex; align-items: center; gap: 2rem; list-style: none; }
+    .nav-links a { color: var(--ink); text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: color 0.3s; }
+    .nav-links a:hover { color: var(--accent); }
+    @media (max-width: 640px) { nav .container { flex-direction: column; gap: 0.75rem; } .nav-links { flex-wrap: wrap; gap: 1rem; } }
+    
+    /* Buttons */
+    .btn { display: inline-block; padding: 1rem 2.5rem; font-weight: 700; font-size: 0.875rem; text-decoration: none; border-radius: 0.5rem; border: none; cursor: pointer; transition: all 0.3s cubic-bezier(0.25,0.8,0.25,1); }
+    .btn-primary { background: var(--accent); color: var(--canvas); box-shadow: 0 0 15px var(--glow); }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 30px var(--glow); }
+    .btn-secondary { background: rgba(255,215,0,0.05); border: 1px solid rgba(255,215,0,0.3); color: var(--ink); }
+    .btn-secondary:hover { border-color: var(--accent); background: rgba(255,215,0,0.1); }
+    
+    /* Hero with Dramatic Lynx Silhouette */
+    .hero { padding: 10rem 0 6rem; min-height: 100vh; display: flex; align-items: center; position: relative; overflow: hidden; }
+    
+    /* Large Lynx Background Silhouette */
+    .hero-lynx-bg { position: absolute; right: -10%; top: 50%; transform: translateY(-50%); width: 80vw; height: 80vw; max-width: 900px; max-height: 900px; opacity: 0.15; pointer-events: none; z-index: 0; }
+    .hero-lynx-bg svg { width: 100%; height: 100%; }
+    
+    /* Interactive Canvas Layer */
+    .hero-canvas { position: absolute; inset: 0; z-index: 1; pointer-events: auto; }
+    .hero-canvas canvas { width: 100%; height: 100%; }
+    
+    .hero .container { position: relative; z-index: 2; }
+    .hero-content { max-width: 750px; }
+    .kicker { font-size: 0.875rem; letter-spacing: 0.25em; color: var(--accent); display: block; margin-bottom: 1.5rem; }
+    .hero h1 { font-size: clamp(3rem, 8vw, 5.5rem); font-weight: 900; letter-spacing: -0.05em; line-height: 1.1; margin-bottom: 1.5rem; }
+    .hero .subtitle { font-size: clamp(1.125rem, 2vw, 1.375rem); color: var(--logic); max-width: 700px; margin-bottom: 1rem; line-height: 1.6; }
+    .hero .subtitle strong { color: var(--ink); }
+    .value-strip { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.5rem 0 2rem; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--logic); }
+    .value-strip span { padding: 0.5rem 0.9rem; border-radius: 999px; border: 1px solid rgba(255,215,0,0.3); background: rgba(10,10,11,0.6); }
+    .value-strip span::before { content: '✓ '; color: var(--accent); }
+    .cta-group { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 2rem; }
+    .hero-hint { font-size: 0.875rem; color: var(--logic); margin-top: 2rem; }
+    
+    /* Sections */
+    section { padding: 6rem 0; }
+    .section-title { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 800; margin-bottom: 1.5rem; letter-spacing: -0.03em; line-height: 1.1; }
+    .section-subtitle { max-width: 800px; margin: 0 auto 3rem; font-size: 1.125rem; color: var(--logic); line-height: 1.7; }
+    .section-subtitle strong { color: var(--ink); }
+    
+    /* Lynx Story */
+    .cockpit-bg { background: rgba(15,15,18,0.5); backdrop-filter: blur(10px); border-top: 1px solid rgba(255,215,0,0.1); border-bottom: 1px solid rgba(255,215,0,0.1); }
+    .lynx-story { display: grid; grid-template-columns: 300px 1fr; gap: 4rem; align-items: center; }
+    @media (max-width: 900px) { .lynx-story { grid-template-columns: 1fr; gap: 2rem; } .lynx-visual { text-align: center; } }
+    .lynx-illustration { width: 300px; height: 300px; max-width: 100%; }
+    .lynx-narrative h3 { font-size: 1.75rem; margin-bottom: 1.5rem; }
+    .lynx-narrative p { font-size: 1.125rem; color: var(--logic); margin-bottom: 1.25rem; line-height: 1.75; }
+    .lynx-narrative strong { color: var(--ink); }
+    .agentic-box { margin-top: 1.5rem; padding: 1.25rem 1.5rem; background: rgba(255,215,0,0.08); border-left: 4px solid var(--accent); border-radius: 0.5rem; }
+    .agentic-box p { color: var(--ink); margin: 0; }
+    
+    /* Architecture */
+    .arch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 3rem; }
+    @media (max-width: 1024px) { .arch-grid { grid-template-columns: 1fr; } }
+    .arch-panel { padding: 2rem; }
+    .arch-panel.jenga { border-left: 5px solid var(--danger); background: var(--danger-bg); }
+    .arch-panel.lego { border-left: 5px solid var(--accent); background: rgba(255,215,0,0.05); }
+    .arch-panel h3 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+    .arch-panel.jenga h3 { color: var(--danger); }
+    .arch-canvas { width: 100%; height: 280px; margin: 1rem 0; border-radius: 0.5rem; background: rgba(0,0,0,0.3); }
+    .arch-caption { font-size: 0.9375rem; color: var(--logic); line-height: 1.6; }
+    .arch-caption strong { color: var(--ink); }
+    .collapse-btns { display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap; }
+    .collapse-btn { padding: 0.75rem 1.25rem; font-size: 0.8125rem; border-radius: 0.5rem; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; }
+    .collapse-btn.danger { background: var(--danger); color: var(--ink); }
+    .collapse-btn.ghost { background: transparent; color: var(--danger); border: 1px solid rgba(227,23,69,0.5); }
+    .integrity-box { margin-top: 1rem; padding: 0.875rem 1.25rem; background: rgba(255,215,0,0.12); border-left: 4px solid var(--accent); border-radius: 0.5rem; }
+    .integrity-box p { font-size: 0.875rem; color: var(--accent); margin: 0; }
+    
+    /* How It Works */
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 3rem; }
+    @media (max-width: 900px) { .steps-grid { grid-template-columns: 1fr; } }
+    .step-card { position: relative; padding: 2.5rem 1.5rem 2rem; text-align: center; }
+    .step-num { position: absolute; top: -1.25rem; left: 50%; transform: translateX(-50%); width: 2.5rem; height: 2.5rem; background: var(--accent); color: var(--canvas); font-weight: 700; font-size: 1.125rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px var(--glow); }
+    .step-card svg { width: 48px; height: 48px; margin: 0.5rem auto 1rem; color: var(--accent); }
+    .step-card h3 { font-size: 1.125rem; margin-bottom: 0.75rem; }
+    .step-card p { font-size: 0.9375rem; color: var(--logic); }
+    
+    /* Cockpit & Flow */
+    .viz-container { height: 500px; border-radius: 1rem; margin-top: 2rem; overflow: hidden; box-shadow: 0 0 30px rgba(255,215,0,0.1); }
+    .viz-container canvas { width: 100%; height: 100%; }
+    .legend { display: flex; justify-content: center; gap: 2rem; margin-top: 1.5rem; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; color: var(--logic); }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .legend-dot.gold { background: var(--accent); box-shadow: 0 0 8px var(--glow); }
+    .legend-dot.gray { background: var(--logic); }
+    .flow-text { max-width: 750px; margin: 2rem auto 0; text-align: center; font-size: 1.0625rem; color: var(--logic); }
+    .flow-text strong { color: var(--ink); }
+    
+    /* Footer */
+    footer { padding: 3rem 0 2rem; border-top: 1px solid rgba(255,215,0,0.1); }
+    .footer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-bottom: 2rem; }
+    @media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr; } }
+    .footer-section h4 { font-size: 0.8125rem; color: var(--accent); margin-bottom: 0.75rem; letter-spacing: 0.1em; }
+    .footer-section a { display: block; color: var(--logic); text-decoration: none; font-size: 0.875rem; margin-bottom: 0.4rem; transition: color 0.2s; }
+    .footer-section a:hover { color: var(--ink); }
+    .footer-bottom { text-align: center; padding-top: 1.5rem; border-top: 1px solid rgba(255,215,0,0.05); font-size: 0.8125rem; color: var(--logic); }
+  </style>
+</head>
+<body>
+  <div class="bg-noise" aria-hidden="true"></div>
+
+  <nav aria-label="Primary navigation">
+    <div class="container">
+      <div class="logo">
+        <svg viewBox="0 0 100 100" fill="none" role="img" aria-label="AI-BOS Lynx logo">
+          <ellipse cx="50" cy="55" rx="28" ry="22" stroke="var(--accent)" stroke-width="2" fill="none"/>
+          <circle cx="50" cy="30" r="16" stroke="var(--accent)" stroke-width="2" fill="none"/>
+          <path d="M36 18 L32 5 L42 16 M64 18 L68 5 L58 16" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <circle cx="44" cy="28" r="3.5" fill="var(--accent)"/><circle cx="56" cy="28" r="3.5" fill="var(--accent)"/>
+        </svg>
+        <span class="logo-text mono">AI-BOS</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#story" class="mono">Prescience</a></li>
+        <li><a href="#architecture" class="mono">Immunity</a></li>
+        <li><a href="#how-it-works" class="mono">How It Works</a></li>
+        <li><a href="#cockpit" class="mono">The Nexus</a></li>
+        <li><a href="#contact" class="btn btn-primary" style="padding:0.6rem 1.5rem">Request Briefing</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    <section class="hero" id="hero">
+      <!-- Large Dramatic Lynx Silhouette Background -->
+      <div class="hero-lynx-bg" aria-hidden="true">
+        <svg viewBox="0 0 100 120" fill="var(--accent)">
+          <!-- Body -->
+          <ellipse cx="50" cy="75" rx="38" ry="30"/>
+          <!-- Head -->
+          <circle cx="50" cy="38" r="22"/>
+          <!-- Left Ear -->
+          <path d="M30 22 L22 0 L40 18 Z"/>
+          <!-- Right Ear -->
+          <path d="M70 22 L78 0 L60 18 Z"/>
+          <!-- Eyes (cutouts) -->
+          <circle cx="42" cy="36" r="4" fill="var(--canvas)"/>
+          <circle cx="58" cy="36" r="4" fill="var(--canvas)"/>
+        </svg>
+      </div>
+      
+      <!-- Interactive Kite Canvas -->
+      <div class="hero-canvas"><canvas id="heroCanvas" aria-hidden="true"></canvas></div>
+      
+      <div class="container">
+        <div class="hero-content">
+          <span class="kicker mono">SOVEREIGN CONTROL. Architected by Executives, Built for Certainty.</span>
+          <h1 class="text-metallic">AI ASCENSION.<br>Maintain Absolute Sovereignty.</h1>
+          <p class="subtitle">The greatest risk of AI is not failure, but <strong>drift.</strong> AI-BOS is the <strong>Cognitive Tesseract</strong>—the singular point of human-defined governance that prevents intelligent systems from deviating from strategic intent.</p>
+          <div class="value-strip">
+            <span>Zero-drift AI governance</span>
+            <span>MFRS / IFRS-ready from day one</span>
+            <span>Built for executives, not engineers</span>
+          </div>
+          <div class="cta-group">
+            <a href="#contact" class="btn btn-primary">REQUEST CONFIDENTIAL BRIEFING</a>
+            <a href="#story" class="btn btn-secondary">Meet The Lynx →</a>
+          </div>
+          <p class="hero-hint mono">👆 <strong>Assume Command.</strong> Guide the AI Constellation.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="story" class="cockpit-bg">
+      <div class="container">
+        <div class="lynx-story">
+          <div class="lynx-visual">
+            <svg class="lynx-illustration" viewBox="0 0 300 300" fill="none" role="img" aria-label="Lynx walking from thorns toward light">
+              <path d="M0 250 Q 75 230 150 250 Q 225 270 300 240" stroke="var(--logic)" stroke-width="2" fill="none"/>
+              <g opacity="0.2"><path d="M20 220 L30 200 L40 220 M50 210 L60 185 L70 210 M80 215 L90 190 L100 215" stroke="var(--logic)" stroke-width="2" fill="none"/></g>
+              <ellipse cx="180" cy="200" rx="50" ry="35" stroke="var(--accent)" stroke-width="2.5" fill="none"/>
+              <circle cx="230" cy="160" r="25" stroke="var(--accent)" stroke-width="2.5" fill="none"/>
+              <path d="M218 142 L210 120 L225 138 M242 142 L250 120 L235 138" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+              <circle cx="222" cy="158" r="5" fill="var(--accent)"/><circle cx="238" cy="158" r="5" fill="var(--accent)"/>
+              <circle cx="280" cy="100" r="35" fill="url(#lg)" opacity="0.8"/>
+              <defs><radialGradient id="lg"><stop offset="0%" stop-color="var(--accent)"/><stop offset="100%" stop-color="var(--canvas)" stop-opacity="0"/></radialGradient></defs>
+            </svg>
+          </div>
+          <div class="lynx-narrative">
+            <h3 class="text-accent">LYNX: THE ARCHITECT OF THE INVISIBLE PATH</h3>
+            <p>The Lynx is the only predator known for <strong>prescience</strong>—seeing the perfect path before the snow falls. AI-BOS is built on this principle: <strong>anticipating failure</strong> before it materializes into cost.</p>
+            <p>Born from the high-stakes failures of legacy systems, we chose to <strong>re-architect certainty.</strong> We built the only platform where business logic and operational safety are indistinguishable.</p>
+            <p><strong>Fluency in P&L, not Python.</strong> No tech background needed. Just the wisdom to know there's a better way — and the courage to walk it.</p>
+            <div class="agentic-box">
+              <p><strong>Lynx doesn't just "use" AI.</strong> She conducts a team of AI agents that build, test, and guard every move your systems make.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="container">
+        <h2 class="section-title center text-metallic">THE FAILURE PARADOX: FROM CHAOS TO CELLULAR IMMUNITY</h2>
+        <p class="section-subtitle center">A printer misconfiguration dissolved a multi-million ringgit system in under an hour. We learned the hard way: <strong>Monolithic design is operational debt.</strong></p>
+        <div class="arch-grid">
+          <div class="arch-panel panel jenga">
+            <h3 class="mono">MONOLITHIC DEBT</h3>
+            <p class="muted" style="font-size:0.9375rem">Traditional systems — shared liability and absolute dependence.</p>
+            <canvas id="jengaCanvas" class="arch-canvas" aria-hidden="true"></canvas>
+            <p class="arch-caption">A single, low-value <strong>micro-event</strong> (like a print spooler failure) triggers a full-system <strong>catastrophic cascade,</strong> dissolving months of operating margin in minutes.</p>
+            <div class="collapse-btns">
+              <button class="collapse-btn danger mono" id="triggerCollapse">💥 TRIGGER COLLAPSE</button>
+              <button class="collapse-btn ghost mono" id="resetCollapse">↺ RESET</button>
+            </div>
+          </div>
+          <div class="arch-panel panel panel-amber lego">
+            <h3 class="text-accent mono">AI-BOS: HEXAGONAL SOVEREIGNTY</h3>
+            <p class="muted" style="font-size:0.9375rem">AI-BOS — structurally immunized and functionally autonomous.</p>
+            <canvas id="legoCanvas" class="arch-canvas" aria-hidden="true"></canvas>
+            <p class="arch-caption">Our Hexagonal Cell Architecture guarantees <strong>functional autonomy.</strong> Failures are contained at the <strong>atomic level.</strong> Zero interruption.</p>
+            <div class="integrity-box"><p class="mono">✓ Structural Integrity Confirmed. Downtime: <strong>Zero.</strong></p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how-it-works">
+      <div class="container">
+        <h2 class="section-title center text-metallic">HOW AI-BOS ACTUALLY WORKS</h2>
+        <p class="section-subtitle center">Three steps from complexity to clarity. No engineering degree required.</p>
+        <div class="steps-grid">
+          <div class="step-card panel">
+            <div class="step-num mono">1</div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244"/></svg>
+            <h3>Connect Your Systems</h3>
+            <p>SAP, Oracle, Snowflake, your ERP — plug them in. AI-BOS speaks every enterprise dialect.</p>
+          </div>
+          <div class="step-card panel">
+            <div class="step-num mono">2</div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+            <h3>Teach Your Rules</h3>
+            <p>Compliance, playbooks, approval workflows — define who can do what in plain language.</p>
+          </div>
+          <div class="step-card panel">
+            <div class="step-num mono">3</div>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
+            <h3>Let Lynx Orchestrate</h3>
+            <p>AI agents translate your intent into safe, audited actions across every domain — instantly.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cockpit" class="cockpit-bg">
+      <div class="container">
+        <h2 class="section-title center text-metallic">THE NEXUS: COMMAND LAYER OF THE COGNITIVE ENTERPRISE</h2>
+        <p class="section-subtitle center">Our charter is not to replace your powerful systems, but to <strong>perfect</strong> their execution. We are the governing intelligence that unlocks their latent value.</p>
+        <div class="viz-container panel"><canvas id="cockpitCanvas" aria-hidden="true"></canvas></div>
+        <div class="legend mono">
+          <div class="legend-item"><span class="legend-dot gold"></span>AI-BOS Tesseract (Orbital Governor)</div>
+          <div class="legend-item"><span class="legend-dot gray"></span>Enterprise Assets (SAP, Oracle, Databricks)</div>
+        </div>
+        <p class="flow-text">AI-BOS is the <strong>Orbital Governor</strong> that processes your high-level <strong>Mission Intent</strong> and dynamically translates it into fault-tolerant commands across every domain.</p>
+      </div>
+    </section>
+
+    <section id="orchestras">
+      <div class="container">
+        <h2 class="section-title center text-metallic">8 DOMAIN ORCHESTRAS: THE LIQUID BUSINESS MODEL</h2>
+        <p class="section-subtitle center"><strong>The business reality is fluid.</strong> Our domain-specific orchestras flow, adapt, and co-regulate in complex, non-linear patterns.</p>
+        <div class="viz-container panel" style="height:400px"><canvas id="flowCanvas" aria-hidden="true"></canvas></div>
+        <p class="flow-text"><strong>Interconnected through data, critically independent in function</strong>—allowing for agility without the risk of collapse.</p>
+      </div>
+    </section>
+
+    <section id="contact" style="padding:8rem 0">
+      <div class="container center">
+        <h2 class="section-title text-metallic">REQUEST ACCESS TO THE COCKPIT</h2>
+        <p class="section-subtitle">For those who demand operational certainty, access to the AI-BOS Nexus begins with a confidential briefing led by our founding executives.</p>
+        <div class="cta-group" style="justify-content:center">
+          <a href="mailto:sales@aibos-platform.com" class="btn btn-primary">REQUEST CONFIDENTIAL BRIEFING</a>
+          <a href="mailto:engineering@aibos-platform.com" class="btn btn-secondary">ARRANGE TECHNICAL REVIEW</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-section">
+          <h4 class="mono">PLATFORM</h4>
+          <a href="#architecture">Hexagonal Sovereignty</a>
+          <a href="#how-it-works">How It Works</a>
+          <a href="#orchestras">Domain Orchestras</a>
+        </div>
+        <div class="footer-section">
+          <h4 class="mono">EXECUTIVE INSIGHT</h4>
+          <a href="#story">The Prescience Principle</a>
+          <a href="mailto:sales@aibos-platform.com">Confidential Briefing</a>
+        </div>
+        <div class="footer-section">
+          <h4 class="mono">CONNECT</h4>
+          <a href="mailto:sales@aibos-platform.com" class="mono">sales@aibos-platform.com</a>
+        </div>
+      </div>
+      <div class="footer-bottom">© 2025 AI-BOS Platform. Built by Business Executives + AI.</div>
+    </div>
+  </footer>
+
+  <script>
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const C = { ink: '#f8f8f8', accent: '#ffd700', logic: '#9ca3af', canvas: '#040405', danger: '#e31745', glow: 'rgba(255,215,0,0.4)' };
+    function setupCanvas(id) {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      const ctx = el.getContext('2d');
+      const resize = () => {
+        const dpr = devicePixelRatio || 1, r = el.getBoundingClientRect();
+        el.width = r.width * dpr; el.height = r.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w: r.width, h: r.height };
+      };
+      return { el, ctx, resize };
+    }
+
+    // HERO - Kite/Tesseract Interaction
+    (function() {
+      const c = setupCanvas('heroCanvas');
+      if (!c) return;
+      let w, h, mx, my, kx, ky;
+      function init() { const d = c.resize(); w = d.w; h = d.h; kx = w * 0.7; ky = h * 0.3; mx = w * 0.2; my = h * 0.7; }
+      init(); window.addEventListener('resize', init);
+      c.el.addEventListener('mousemove', e => { const r = c.el.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
+      c.el.addEventListener('touchmove', e => { const r = c.el.getBoundingClientRect(); mx = e.touches[0].clientX - r.left; my = e.touches[0].clientY - r.top; });
+      
+      function draw() {
+        c.ctx.clearRect(0, 0, w, h);
+        if (!reducedMotion) { kx += ((mx + 280) - kx) * 0.025 + Math.sin(Date.now() * 0.001) * 0.5; ky += ((my - 180) - ky) * 0.025 + Math.cos(Date.now() * 0.0015) * 0.4; }
+        // Thread
+        c.ctx.beginPath(); c.ctx.moveTo(mx, my);
+        c.ctx.quadraticCurveTo((mx + kx) / 2, (my + ky) / 2 + 50, kx, ky);
+        c.ctx.strokeStyle = 'rgba(255,215,0,0.6)'; c.ctx.lineWidth = 2.5; c.ctx.shadowBlur = 12; c.ctx.shadowColor = C.glow; c.ctx.stroke(); c.ctx.shadowBlur = 0;
+        // Governor Hand
+        c.ctx.beginPath(); c.ctx.arc(mx, my, 7, 0, Math.PI * 2); c.ctx.fillStyle = C.ink; c.ctx.fill(); c.ctx.strokeStyle = C.accent; c.ctx.lineWidth = 2; c.ctx.stroke();
+        // Tesseract Diamond
+        c.ctx.beginPath(); c.ctx.moveTo(kx, ky - 25); c.ctx.lineTo(kx + 25, ky); c.ctx.lineTo(kx, ky + 25); c.ctx.lineTo(kx - 25, ky); c.ctx.closePath();
+        c.ctx.fillStyle = 'rgba(255,215,0,0.15)'; c.ctx.fill(); c.ctx.strokeStyle = C.accent; c.ctx.lineWidth = 2; c.ctx.stroke();
+        if (!reducedMotion) requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    // JENGA
+    (function() {
+      const c = setupCanvas('jengaCanvas');
+      if (!c) return;
+      let w, h, blocks = [], collapsed = false, animId;
+      function initBlocks() {
+        blocks = []; collapsed = false; const bw = 55, bh = 18, cx = w / 2, base = h - 8;
+        for (let i = 0; i < 10; i++) { const y = base - (i + 1) * bh, horiz = i % 2 === 0;
+          for (let j = 0; j < 3; j++) {
+            const isPrinter = i === 4 && j === 1 && horiz;
+            blocks.push({ x: horiz ? cx - 1.5 * bw + j * bw : cx - 1.35 * bw + j * 0.68 * bw, y, w: horiz ? bw : bh, h: horiz ? bh : bw * 0.7, color: isPrinter ? C.danger : C.logic, key: isPrinter, vx: 0, vy: 0, rot: 0, rv: 0, s: true });
+          }
+        }
+      }
+      function draw() {
+        c.ctx.clearRect(0, 0, w, h);
+        blocks.forEach(b => { c.ctx.save(); c.ctx.translate(b.x + b.w / 2, b.y + b.h / 2); c.ctx.rotate(b.rot);
+          if (b.key && !collapsed) { c.ctx.shadowBlur = 8; c.ctx.shadowColor = C.danger; }
+          c.ctx.fillStyle = b.color; c.ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); c.ctx.shadowBlur = 0;
+          c.ctx.strokeStyle = C.canvas; c.ctx.lineWidth = 1; c.ctx.strokeRect(-b.w / 2, -b.h / 2, b.w, b.h);
+          if (b.key && !collapsed) { c.ctx.fillStyle = C.ink; c.ctx.font = '8px JetBrains Mono'; c.ctx.textAlign = 'center'; c.ctx.textBaseline = 'middle'; c.ctx.fillText('PRINTER', 0, 0); }
+          c.ctx.restore();
+        });
+      }
+      function update() {
+        if (!collapsed) return;
+        blocks.forEach(b => { if (!b.s) { b.vy += 0.4; b.x += b.vx; b.y += b.vy; b.rot += b.rv;
+          if (b.y + b.h / 2 > h - 8) { b.y = h - 8 - b.h / 2; b.vy *= -0.25; b.vx *= 0.9; b.rv = 0; if (Math.abs(b.vy) < 0.4) b.vy = 0; }
+        }});
+        draw(); animId = requestAnimationFrame(update);
+      }
+      function init() { const d = c.resize(); w = d.w; h = d.h; initBlocks(); draw(); }
+      init(); window.addEventListener('resize', init);
+      const trigBtn = document.getElementById('triggerCollapse'), resBtn = document.getElementById('resetCollapse');
+      trigBtn.onclick = () => { if (collapsed) return; collapsed = true; trigBtn.textContent = '💀 COLLAPSED'; trigBtn.disabled = true;
+        const k = blocks.find(b => b.key); if (k) { k.s = false; k.vx = 4; k.vy = -2; k.rv = 0.04; }
+        setTimeout(() => blocks.forEach(b => { if (!b.key) { b.s = false; b.vx = (Math.random() - 0.5) * 2; b.vy = (Math.random() - 0.7) * 4; b.rv = (Math.random() - 0.5) * 0.08; } }), 150);
+        reducedMotion ? (blocks.forEach(b => { b.y = h - 25 + Math.random() * 15; b.rot = (Math.random() - 0.5) * 0.4; }), draw()) : update();
+      };
+      resBtn.onclick = () => { cancelAnimationFrame(animId); initBlocks(); draw(); trigBtn.textContent = '💥 TRIGGER COLLAPSE'; trigBtn.disabled = false; };
+    })();
+
+    // LEGO
+    (function() {
+      const c = setupCanvas('legoCanvas');
+      if (!c) return;
+      let w, h;
+      function hex(x, y, r, fill, stroke) { c.ctx.beginPath(); for (let i = 0; i < 6; i++) c.ctx.lineTo(x + r * Math.cos(Math.PI / 3 * i), y + r * Math.sin(Math.PI / 3 * i)); c.ctx.closePath(); c.ctx.fillStyle = fill; c.ctx.fill(); c.ctx.strokeStyle = stroke; c.ctx.lineWidth = 1.5; c.ctx.stroke(); }
+      function draw() {
+        c.ctx.clearRect(0, 0, w, h); const r = 22, hh = r * Math.sqrt(3), cols = Math.floor(w / (r * 1.5)), rows = Math.floor(h / hh);
+        for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) {
+          let x = r + col * r * 1.5 + (row % 2 ? r * 0.75 : 0), y = hh / 2 + row * hh;
+          const fail = row === 3 && col === 3;
+          if (col > 0) { c.ctx.strokeStyle = 'rgba(100,116,139,0.2)'; c.ctx.lineWidth = 1; c.ctx.beginPath(); c.ctx.moveTo(x - r * 1.5, y); c.ctx.lineTo(x, y); c.ctx.stroke(); }
+          fail ? (hex(x, y, r, 'rgba(227,23,69,0.08)', C.danger), c.ctx.strokeStyle = C.danger, c.ctx.lineWidth = 2.5, c.ctx.beginPath(), c.ctx.moveTo(x - 8, y - 8), c.ctx.lineTo(x + 8, y + 8), c.ctx.moveTo(x + 8, y - 8), c.ctx.lineTo(x - 8, y + 8), c.ctx.stroke()) : hex(x, y, r, 'rgba(255,215,0,0.08)', 'rgba(255,215,0,0.35)');
+        }
+      }
+      function init() { const d = c.resize(); w = d.w; h = d.h; draw(); }
+      init(); window.addEventListener('resize', init);
+    })();
+
+    // COCKPIT
+    (function() {
+      const c = setupCanvas('cockpitCanvas');
+      if (!c) return;
+      let w, h, ang = 0;
+      const partners = [{n:'SAP',d:160,o:0},{n:'Oracle',d:160,o:2.1},{n:'Databricks',d:160,o:4.2},{n:'Snowflake',d:100,o:0},{n:'Azure',d:100,o:3.14}];
+      function draw() {
+        c.ctx.clearRect(0, 0, w, h); const cx = w / 2, cy = h / 2;
+        [100, 160].forEach(r => { c.ctx.beginPath(); c.ctx.arc(cx, cy, r, 0, Math.PI * 2); c.ctx.strokeStyle = 'rgba(156,163,175,0.12)'; c.ctx.lineWidth = 1; c.ctx.stroke(); });
+        c.ctx.beginPath(); c.ctx.arc(cx, cy, 35, 0, Math.PI * 2); c.ctx.fillStyle = 'rgba(255,215,0,0.15)'; c.ctx.fill();
+        c.ctx.strokeStyle = C.accent; c.ctx.lineWidth = 2.5; c.ctx.shadowBlur = 15; c.ctx.shadowColor = C.glow; c.ctx.stroke(); c.ctx.shadowBlur = 0;
+        c.ctx.fillStyle = C.accent; c.ctx.font = 'bold 12px JetBrains Mono'; c.ctx.textAlign = 'center'; c.ctx.textBaseline = 'middle'; c.ctx.fillText('AI-BOS', cx, cy);
+        partners.forEach(p => { const a = ang * 0.8 + p.o, x = cx + Math.cos(a) * p.d, y = cy + Math.sin(a) * p.d;
+          c.ctx.beginPath(); c.ctx.moveTo(cx, cy); c.ctx.lineTo(x, y); c.ctx.strokeStyle = 'rgba(255,215,0,0.15)'; c.ctx.lineWidth = 1; c.ctx.stroke();
+          c.ctx.beginPath(); c.ctx.arc(x, y, 16, 0, Math.PI * 2); c.ctx.fillStyle = 'rgba(156,163,175,0.15)'; c.ctx.fill(); c.ctx.strokeStyle = C.logic; c.ctx.lineWidth = 1.5; c.ctx.stroke();
+          c.ctx.fillStyle = C.logic; c.ctx.font = '9px JetBrains Mono'; c.ctx.fillText(p.n, x, y + 28);
+        });
+        if (!reducedMotion) { ang += 0.008; requestAnimationFrame(draw); }
+      }
+      function init() { const d = c.resize(); w = d.w; h = d.h; draw(); }
+      init(); window.addEventListener('resize', init);
+    })();
+
+    // FLOW
+    (function() {
+      const c = setupCanvas('flowCanvas');
+      if (!c) return;
+      let w, h, t = 0;
+      const orch = ['Finance','Compliance','Operations','HR','Supply','Sales','Marketing','IT'];
+      function draw() {
+        c.ctx.clearRect(0, 0, w, h); const sp = w / (orch.length + 1), cy = h / 2;
+        for (let i = 0; i < orch.length; i++) for (let j = i + 1; j < orch.length; j++) {
+          const x1 = sp * (i + 1), x2 = sp * (j + 1), ctrlY = cy + Math.sin(t * 0.015 + i + j) * 30;
+          c.ctx.beginPath(); c.ctx.moveTo(x1, cy); c.ctx.quadraticCurveTo((x1 + x2) / 2, ctrlY, x2, cy);
+          c.ctx.strokeStyle = `rgba(255,215,0,${0.08 + Math.sin(t * 0.015 + i) * 0.04})`; c.ctx.lineWidth = 1; c.ctx.stroke();
+        }
+        orch.forEach((n, i) => { const x = sp * (i + 1), y = cy + Math.sin(t * 0.015 + i * 0.4) * 15;
+          c.ctx.beginPath(); c.ctx.arc(x, y, 20, 0, Math.PI * 2); c.ctx.fillStyle = 'rgba(255,215,0,0.1)'; c.ctx.fill();
+          c.ctx.strokeStyle = C.accent; c.ctx.lineWidth = 1.5; c.ctx.stroke();
+          c.ctx.fillStyle = C.ink; c.ctx.font = '9px JetBrains Mono'; c.ctx.textAlign = 'center'; c.ctx.fillText(n, x, y + 35);
+        });
+        if (!reducedMotion) { t++; requestAnimationFrame(draw); }
+      }
+      function init() { const d = c.resize(); w = d.w; h = d.h; draw(); }
+      init(); window.addEventListener('resize', init);
+    })();
+  </script>
+</body>
+</html>

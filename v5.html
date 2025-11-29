@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI-BOS Nexus: Sovereign Governance for the Cognitive Enterprise</title>
+    <meta
+      name="description"
+      content="The world's first AI governance platform built by business executives + AI. Achieve AI Ascension and maintain absolute sovereignty."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <style>
+      /* ============================================
+          AI-BOS Artifact Layer Color System (Aurum/Obsidian)
+          ============================================ */
+      :root {
+        --canvas: #040405; /* Deep Obsidian Background */
+        --surface: #0f0f12; /* Slightly Lighter Surface */
+        --ink: #f8f8f8; /* Phosphor White */
+        --accent: #ffd700; /* Pure Aurum Gold */
+        --logic: #9ca3af; /* Detailed Gray for data/logic */
+        --glow: rgba(255, 215, 0, 0.4); /* Aurum Glow */
+        --danger: #e31745; /* Critical Red */
+        --danger-surface: rgba(227, 23, 69, 0.08); /* Soft Red Background */
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+        background-color: var(--canvas);
+        color: var(--ink);
+        overflow-x: hidden;
+        position: relative;
+        line-height: 1.7; /* Increased for better reading */
+      }
+
+      .bg-noise {
+        opacity: 0.05; /* Slightly higher opacity for texture */
+      }
+
+      /* High-End Border Effects */
+      .border-photonic {
+        border: 1px solid transparent;
+        background: var(--surface);
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.5); /* Subtle depth */
+      }
+
+      .border-photonic::before {
+        /* Complex gradient for the "high-end data screen" border look */
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 215, 0, 0.15) 50%, transparent 100%);
+      }
+
+      .border-photonic-amber {
+        border: 1px solid transparent;
+        background: var(--surface);
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+      }
+
+      .border-photonic-amber::before {
+        /* Aurum Gradient Edge */
+        background: linear-gradient(135deg, rgba(255, 215, 0, 0.5) 0%, rgba(255, 215, 0, 0.1) 50%, transparent 100%);
+      }
+
+      /* Enhanced Text Styling */
+      .text-metallic {
+        /* Sharper, more dramatic metallic gradient */
+        background: linear-gradient(180deg, #ffffff 0%, #f8f8f8 40%, #c5c5c5 80%, #9ca3af 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .text-accent {
+        color: var(--accent);
+      }
+
+      .container {
+        max-width: 1400px; /* Wider container for more data space */
+        padding: 0 3rem;
+      }
+
+      @media (max-width: 768px) {
+        .container { padding: 0 1.5rem; }
+      }
+
+      /* Navigation Styling */
+      nav {
+        border-bottom: 1px solid rgba(255, 215, 0, 0.1); /* Subtle Aurum bottom border */
+      }
+
+      .logo-text {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 1.5rem; /* Slightly larger */
+        font-weight: 700;
+        letter-spacing: 0.05em; /* Increased spacing for elegance */
+        color: var(--accent);
+      }
+
+      /* Hero Section Styling */
+      .hero {
+        padding: 10rem 0 6rem;
+      }
+
+      .hero .kicker {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.875rem; /* Slightly larger kicker */
+        letter-spacing: 0.25em; /* Wider spacing */
+      }
+
+      .hero h1 {
+        font-size: clamp(3rem, 8vw, 6rem);
+        font-weight: 900;
+        letter-spacing: -0.05em; /* Tighter spacing for drama */
+      }
+
+      .hero .subtitle {
+        font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+        color: var(--logic);
+        max-width: 800px;
+      }
+
+      .hero-instruction {
+        font-size: 0.875rem;
+        letter-spacing: 0.1em;
+      }
+
+      /* Buttons (Elevated Look) */
+      .btn-primary {
+        padding: 1rem 3rem; /* More generous padding */
+        background: var(--accent);
+        color: var(--canvas); /* Dark text on gold button */
+        font-weight: 700;
+        box-shadow: 0 0 15px var(--glow); /* Initial subtle glow */
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 30px var(--glow);
+      }
+
+      .btn-secondary {
+        padding: 1rem 3rem;
+        background: rgba(255, 215, 0, 0.05); /* Very slight aurum tint */
+        border: 1px solid rgba(255, 215, 0, 0.3);
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--accent);
+        background: rgba(255, 215, 0, 0.1);
+        transform: translateY(-1px);
+      }
+
+      /* Sections & Titles */
+      main section {
+        padding: 8rem 0; /* More vertical space */
+      }
+
+      .section-title {
+        font-size: clamp(2.5rem, 6vw, 4.5rem);
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+        letter-spacing: -0.03em;
+      }
+
+      .section-subtitle {
+        max-width: 850px;
+      }
+
+      /* Lynx Story */
+      .lynx-story {
+        gap: 5rem;
+      }
+
+      .lynx-illustration {
+        width: 350px;
+        height: 350px;
+      }
+
+      .lynx-narrative h3 {
+        font-size: 2rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .lynx-narrative p {
+        font-size: 1.25rem;
+        line-height: 1.75;
+      }
+
+      /* Architecture Panel Styling */
+      .architecture-panel {
+        padding: 2.5rem;
+        border-radius: 0.75rem;
+      }
+
+      .architecture-panel.jenga {
+        border-left: 5px solid var(--danger);
+        background-color: var(--danger-surface); /* Subtle red background for danger */
+      }
+
+      .architecture-panel.lego {
+        border-left: 5px solid var(--accent);
+        background-color: rgba(255, 215, 0, 0.05);
+      }
+
+      .architecture-panel h3 {
+        font-family: "JetBrains Mono", monospace; /* Mono font for structural names */
+        font-size: 1.75rem;
+      }
+
+      .architecture-caption {
+        font-size: 1rem;
+      }
+
+      .collapse-trigger {
+        padding: 1rem 2rem;
+        background: var(--danger);
+        font-size: 0.9375rem;
+        border-radius: 0.5rem;
+      }
+
+      /* Cockpit Section */
+      .cockpit-section {
+        background: rgba(15, 15, 18, 0.5); /* Surface background */
+        backdrop-filter: blur(10px); /* Blur effect for elegance */
+        border-top: 1px solid rgba(255, 215, 0, 0.1);
+        border-bottom: 1px solid rgba(255, 215, 0, 0.1);
+      }
+
+      .cockpit-visual {
+        height: 600px;
+        box-shadow: 0 0 40px rgba(255, 215, 0, 0.15); /* Soft outer glow */
+      }
+
+      /* Footer */
+      footer {
+        border-top: 1px solid rgba(255, 215, 0, 0.1);
+      }
+
+      .footer-section h4 {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-noise" aria-hidden="true"></div>
+
+    <nav>
+      <div class="container">
+        <div class="logo">
+          <svg class="logo-lynx" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <style>
+                .lynx-aurum { stroke: var(--accent); fill: var(--accent); }
+            </style>
+            <ellipse cx="50" cy="55" rx="28" ry="22" class="lynx-aurum" stroke-width="2" fill="none"/>
+            <circle cx="50" cy="30" r="16" class="lynx-aurum" stroke-width="2" fill="none"/>
+            <path d="M36 18 L32 5 L42 16" class="lynx-aurum" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M64 18 L68 5 L58 16" class="lynx-aurum" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <circle cx="44" cy="28" r="3.5" fill="var(--accent)"/>
+            <circle cx="56" cy="28" r="3.5" fill="var(--accent)"/>
+            <path d="M50 77 L50 90" stroke="var(--accent)" stroke-width="1.5" fill="none"/>
+          </svg>
+          <span class="logo-text data-font">AI-BOS</span>
+        </div>
+        <ul class="nav-links">
+          <li><a href="#story" class="data-font">Prescience</a></li>
+          <li><a href="#architecture" class="data-font">Immunity</a></li>
+          <li><a href="#cockpit" class="data-font">The Nexus</a></li>
+          <li><a href="#contact" class="btn-primary" style="padding: 0.6rem 1.8rem; font-size: 0.9rem">Request Briefing</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <main>
+      <section class="hero" id="hero">
+        <div class="hero-canvas-container">
+          <canvas id="heroCanvas"></canvas>
+        </div>
+        <div class="container">
+          <div class="hero-content">
+            <span class="kicker data-font">SOVEREIGN CONTROL. Architected by Executives, Built for Certainty.</span>
+            <h1 class="text-metallic">AI ASCENSION.<br/>Maintain Absolute Sovereignty.</h1>
+            <p class="subtitle">
+              The greatest risk of AI is not failure, but **drift.** AI-BOS is the **Cognitive Tesseract**—the singular point of human-defined governance that prevents intelligent systems from deviating from strategic intent.
+            </p>
+            <div class="cta-group">
+              <a href="#contact" class="btn-primary">REQUEST CONFIDENTIAL BRIEFING</a>
+              <a href="#story" class="btn-secondary">Meet The Lynx →</a>
+            </div>
+            <p class="hero-instruction data-font">👆 **Assume Command.** Guide the AI Constellation.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="story" class="cockpit-section">
+        <div class="container">
+          <div class="lynx-story">
+            <div class="lynx-visual">
+              <svg class="lynx-illustration" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <style>
+                    .lynx-path { stroke: var(--logic); fill: none; stroke-width: 2; }
+                    .lynx-figure { stroke: var(--accent); fill: none; stroke-width: 2.5; }
+                    .lynx-detail { fill: var(--accent); }
+                </style>
+                <path d="M0 250 Q 75 230 150 250 Q 225 270 300 240" class="lynx-path"/>
+                <g opacity="0.2">
+                  <path d="M20 220 L30 200 L40 220" class="lynx-path"/>
+                  <path d="M50 210 L60 185 L70 210" class="lynx-path"/>
+                  <path d="M80 215 L90 190 L100 215" class="lynx-path"/>
+                </g>
+                <ellipse cx="180" cy="200" rx="50" ry="35" class="lynx-figure"/>
+                <circle cx="230" cy="160" r="25" class="lynx-figure"/>
+                <path d="M218 142 L210 120 L225 138" class="lynx-figure" stroke-linecap="round"/>
+                <path d="M242 142 L250 120 L235 138" class="lynx-figure" stroke-linecap="round"/>
+                <circle cx="222" cy="158" r="5" class="lynx-detail"/>
+                <circle cx="238" cy="158" r="5" class="lynx-detail"/>
+                <circle cx="280" cy="100" r="35" fill="url(#lightGradient)" opacity="0.8"/>
+                <defs>
+                  <radialGradient id="lightGradient">
+                    <stop offset="0%" stop-color="var(--accent)"/>
+                    <stop offset="100%" stop-color="var(--canvas)" stop-opacity="0"/>
+                  </radialGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="lynx-narrative">
+              <h3 class="text-accent">LYNX: THE ARCHITECT OF THE INVISIBLE PATH</h3>
+              <p>
+                The Lynx is the only predator known for **prescience**—seeing the perfect path before the snow falls. AI-BOS is built on this principle: **anticipating failure** before it materializes into cost.
+              </p>
+              <p>
+                Born from the high-stakes failures of legacy systems, we chose to **re-architect certainty.** We built the only platform where business logic and operational safety are indistinguishable.
+              </p>
+              <p>
+                **Fluency in P&L, not Python.** The platform is your strategic twin, speaking only the language of **profitable governance.**
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="architecture" class="architecture-story">
+        <div class="container">
+          <h2 class="section-title text-center text-metallic">THE FAILURE PARADOX: FROM CHAOS TO CELLULAR IMMUNITY</h2>
+          <p class="section-subtitle text-center">
+            A printer misconfiguration dissolved a multi-million ringgit system in under an hour. We learned the hard way: **Monolithic design is operational debt.**
+          </p>
+           
+          <div class="architecture-comparison">
+            <div class="architecture-panel jenga border-photonic card">
+              <h3 class="data-font">MONOLITHIC DEBT</h3>
+              <p style="color: var(--logic); margin-bottom: 1rem; font-size: 1rem;">
+                Traditional systems — shared liability and absolute dependence.
+              </p>
+              <canvas id="jengaCanvas" class="architecture-canvas"></canvas>
+              <p class="architecture-caption">
+                The monolithic design forces shared liability. A single, low-value **micro-event** (like a print spooler failure) triggers a full-system **catastrophic cascade,** dissolving months of operating margin in minutes.
+              </p>
+              <button class="collapse-trigger data-font" id="triggerCollapse">
+                💥 TRIGGER LEGACY COLLAPSE
+              </button>
+            </div>
+             
+            <div class="architecture-panel lego border-photonic-amber card">
+              <h3 class="text-accent data-font">AI-BOS: HEXAGONAL SOVEREIGNTY</h3>
+              <p style="color: var(--logic); margin-bottom: 1rem; font-size: 1rem;">
+                AI-BOS — structurally immunized and functionally autonomous.
+              </p>
+              <canvas id="legoCanvas" class="architecture-canvas"></canvas>
+              <p class="architecture-caption">
+                Our Hexagonal Cell Architecture guarantees **functional autonomy.** Failures are contained at the **atomic level.** Your mission-critical domains proceed with zero interruption. The business is structurally immunized against systemic shocks.
+              </p>
+              <div style="margin-top: 1.5rem; padding: 1rem 1.5rem; background: rgba(255, 215, 0, 0.15); border-radius: 0.5rem; border-left: 4px solid var(--accent);">
+                <p class="data-font" style="font-size: 0.9rem; color: var(--accent); margin: 0;">
+                  ✓ Structural Integrity Confirmed. Downtime: **Zero.**
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="cockpit" class="cockpit-section">
+        <div class="container">
+          <h2 class="section-title text-center text-metallic">THE NEXUS: COMMAND LAYER OF THE COGNITIVE ENTERPRISE</h2>
+          <p class="section-subtitle text-center">
+            Our charter is not to replace your powerful systems, but to **perfect** their execution. We are the governing intelligence that unlocks their latent value.
+          </p>
+           
+          <div class="cockpit-visual border-photonic">
+            <canvas id="cockpitCanvas"></canvas>
+          </div>
+           
+          <div class="cockpit-legend data-font">
+            <div class="legend-item">
+              <span class="legend-dot aibos"></span>
+              <span>AI-BOS Tesseract (Orbital Governor)</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot partners"></span>
+              <span>Enterprise Strategic Assets (SAP, Oracle, Databricks)</span>
+            </div>
+          </div>
+           
+          <div style="max-width: 800px; margin: 3rem auto; text-align: center;">
+            <p style="color: var(--logic); font-size: 1.125rem; line-height: 1.8;">
+              SAP, Oracle, Databricks—these are essential enterprise assets. AI-BOS is the **Orbital Governor** that processes your high-level **Mission Intent** and dynamically translates it into fault-tolerant commands across every domain, instantly and with audit trails.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="orchestras" class="orchestras-flow">
+        <div class="container">
+          <h2 class="section-title text-center text-metallic">8 DOMAIN ORCHESTRAS: THE LIQUID BUSINESS MODEL</h2>
+          <p class="section-subtitle text-center">
+            **The business reality is fluid.** Our domain-specific orchestras flow, adapt, and co-regulate in complex, non-linear patterns, mimicking real-world commerce.
+          </p>
+           
+          <div class="flow-container border-photonic">
+            <canvas id="flowCanvas"></canvas>
+          </div>
+           
+          <div class="flow-narrative">
+            <p style="font-size: 1.125rem;">
+              Finance information flows into Compliance protocols; Observability metrics instantly recalibrate Operations. **They are interconnected through data, but critically independent in function**—allowing for agility without the risk of collapse.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="contact" style="padding: 10rem 0;">
+        <div class="container">
+          <div class="text-center">
+            <h2 class="section-title text-metallic">REQUEST ACCESS TO THE COCKPIT</h2>
+            <p class="section-subtitle">
+              For those who demand operational certainty, access to the AI-BOS Nexus begins with a confidential briefing led by our founding executives.
+            </p>
+            <div class="cta-group">
+              <a href="mailto:sales@aibos-platform.com" class="btn-primary">REQUEST CONFIDENTIAL BRIEFING</a>
+              <a href="mailto:engineering@aibos-platform.com" class="btn-secondary">ARRANGE TECHNICAL SOVEREIGNTY REVIEW</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-content">
+          <div class="footer-section">
+            <h4 class="data-font">PLATFORM ARCHITECTURE</h4>
+            <a href="#architecture">Hexagonal Sovereignty</a>
+            <a href="#orchestras">Domain Orchestras</a>
+            <a href="#cockpit">The Governing Nexus</a>
+          </div>
+          <div class="footer-section">
+            <h4 class="data-font">EXECUTIVE INSIGHT</h4>
+            <a href="#story">The Prescience Principle</a>
+            <a href="mailto:sales@aibos-platform.com">Confidential Briefing</a>
+            <a href="mailto:engineering@aibos-platform.com">Sovereignty Review</a>
+          </div>
+          <div class="footer-section">
+            <h4 class="data-font">CONNECT</h4>
+            <a href="mailto:sales@aibos-platform.com" class="data-font">sales@aibos-platform.com</a>
+            <a href="mailto:engineering@aibos-platform.com" class="data-font">engineering@aibos-platform.com</a>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>© 2025 AI-BOS Platform. Built by Business Executives + AI.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // ============================================
+      // HERO: Mouse-Interactive Tesseract (Tether)
+      // ============================================
+      (function() {
+        const canvas = document.getElementById('heroCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        
+        let mouseX = 0;
+        let mouseY = 0;
+        let kiteX = 0;
+        let kiteY = 0;
+        
+        function resize() {
+          canvas.width = canvas.offsetWidth;
+          canvas.height = canvas.offsetHeight;
+          // Initial position of AI Constellation (higher, more prominent)
+          kiteX = canvas.width * 0.75;
+          kiteY = canvas.height * 0.25;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+        
+        // Track mouse (The Human Governor)
+        const updateMousePosition = (e) => {
+            const rect = canvas.getBoundingClientRect();
+            mouseX = (e.clientX || e.touches[0].clientX) - rect.left;
+            mouseY = (e.clientY || e.touches[0].clientY) - rect.top;
+        };
+        
+        canvas.addEventListener('mousemove', updateMousePosition);
+        canvas.addEventListener('touchmove', updateMousePosition);
+
+        // Default position for the Governor's Hand
+        mouseX = canvas.width * 0.25;
+        mouseY = canvas.height * 0.75;
+        
+        function drawDiamond(x, y, size, color) {
+            ctx.beginPath();
+            ctx.moveTo(x, y - size);
+            ctx.lineTo(x + size, y);
+            ctx.lineTo(x, y + size);
+            ctx.lineTo(x - size, y);
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.strokeStyle = 'var(--accent)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+
+        function animate() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          
+          // AI Constellation follows loosely (representing controlled ascension)
+          const targetKiteX = mouseX + 350;
+          const targetKiteY = mouseY - 250;
+          kiteX += (targetKiteX - kiteX) * 0.03;
+          kiteY += (targetKiteY - kiteY) * 0.03;
+          
+          // Add subtle cosmic drift
+          kiteX += Math.sin(Date.now() * 0.0012) * 0.6;
+          kiteY += Math.cos(Date.now() * 0.0018) * 0.4;
+          
+          // Draw the Tesseract Thread (Aurum/Phosphor Line)
+          ctx.beginPath();
+          ctx.moveTo(mouseX, mouseY);
+          
+          // Curved line representing tension/governance
+          const controlY = (mouseY + kiteY) / 2 + 70;
+          const controlX = (mouseX + kiteX) / 2;
+          ctx.quadraticCurveTo(controlX, controlY, kiteX, kiteY);
+          
+          ctx.strokeStyle = 'rgba(255, 215, 0, 0.7)';
+          ctx.lineWidth = 3;
+          
+          // Apply significant glow for elegance
+          ctx.shadowBlur = 20;
+          ctx.shadowColor = 'var(--glow)';
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Draw Governor Hand (The Nexus Point)
+          ctx.beginPath();
+          ctx.arc(mouseX, mouseY, 10, 0, Math.PI * 2);
+          ctx.fillStyle = 'var(--ink)';
+          ctx.fill();
+          ctx.strokeStyle = 'var(--accent)';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          
+          // Draw AI Constellation (The Diamond/Tesseract)
+          drawDiamond(kiteX, kiteY, 35, 'rgba(255, 215, 0, 0.2)');
+          
+          requestAnimationFrame(animate);
+        }
+        animate();
+      })();
+
+      // ============================================
+      // ARCHITECTURE: Jenga Collapse Simulation
+      // ============================================
+      (function() {
+        const canvas = document.getElementById('jengaCanvas');
+        const trigger = document.getElementById('triggerCollapse');
+        if (!canvas || !trigger) return;
+        const ctx = canvas.getContext('2d');
+        let blocks = [];
+        let isCollapsed = false;
+
+        function resizeJenga() {
+          canvas.width = canvas.offsetWidth;
+          canvas.height = canvas.offsetHeight;
+          if (!isCollapsed) setupJenga();
+        }
+        window.addEventListener('resize', resizeJenga);
+        
+        function setupJenga() {
+          blocks = [];
+          isCollapsed = false;
+          const blockWidth = 60;
+          const blockHeight = 20;
+          const numLayers = 10;
+          const center = canvas.width / 2;
+          const base = canvas.height - 10;
+          
+          for (let i = 0; i < numLayers; i++) {
+            const y = base - (i + 1) * blockHeight;
+            const orientation = i % 2 === 0 ? 'horizontal' : 'vertical';
+            
+            for (let j = 0; j < 3; j++) {
+                let x, w, h;
+                if (orientation === 'horizontal') {
+                    x = center - 3 * blockWidth / 2 + j * blockWidth;
+                    w = blockWidth;
+                    h = blockHeight;
+                } else {
+                    // Vertical blocks are harder to draw, simple representation
+                    x = center - blockWidth * 1.5 + (j * 0.75 * blockWidth);
+                    w = blockHeight; 
+                    h = blockWidth * 0.75;
+                }
+
+                const isPrinter = (i === 4 && j === 1 && orientation === 'horizontal');
+                
+                blocks.push({
+                    x: x, y: y, w: w, h: h, 
+                    orientation: orientation, 
+                    color: isPrinter ? 'var(--danger)' : 'var(--logic)',
+                    isKey: isPrinter,
+                    vx: 0, vy: 0, rot: 0,
+                    static: true
+                });
+            }
+          }
+          drawJenga();
+        }
+
+        function drawJenga() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            blocks.forEach(block => {
+                ctx.save();
+                ctx.translate(block.x + block.w / 2, block.y + block.h / 2);
+                ctx.rotate(block.rot);
+                ctx.fillStyle = block.color;
+                
+                if (block.isKey && !isCollapsed) {
+                    // Highlight the PRINTER block before collapse
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = 'var(--danger)';
+                    ctx.fillRect(-block.w / 2, -block.h / 2, block.w, block.h);
+                    ctx.shadowBlur = 0;
+                } else {
+                    ctx.fillRect(-block.w / 2, -block.h / 2, block.w, block.h);
+                }
+                
+                ctx.strokeStyle = 'var(--canvas)';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(-block.w / 2, -block.h / 2, block.w, block.h);
+                
+                if (block.isKey && !isCollapsed) {
+                    ctx.fillStyle = 'var(--ink)';
+                    ctx.font = '9px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('PRINTER', 0, 0);
+                }
+                
+                ctx.restore();
+            });
+        }
+
+        function updateJenga() {
+            if (!isCollapsed) return;
+
+            blocks.forEach(block => {
+                if (!block.static) {
+                    block.vy += 0.5; // Gravity
+                    block.x += block.vx;
+                    block.y += block.vy;
+                    block.rot += block.rotV || 0;
+                    
+                    // Simple collision check for floor
+                    if (block.y + block.h / 2 > canvas.height - 10) {
+                        block.y = canvas.height - 10 - block.h / 2;
+                        block.vy *= -0.3; // Bounce
+                        block.vx *= 0.95; // Friction
+                        block.rotV = 0;
+                    }
+                }
+            });
+            drawJenga();
+            requestAnimationFrame(updateJenga);
+        }
+        
+        trigger.onclick = function() {
+            if (isCollapsed) {
+                // Reset
+                setupJenga();
+                trigger.textContent = '💥 TRIGGER LEGACY COLLAPSE';
+                return;
+            }
+            isCollapsed = true;
+            trigger.textContent = 'REBUILD TOWER';
+            
+            // Initiate the collapse: target the key block
+            const keyBlockIndex = blocks.findIndex(b => b.isKey);
+            if (keyBlockIndex !== -1) {
+                // Knock out the key block
+                blocks[keyBlockIndex].static = false;
+                blocks[keyBlockIndex].vx = 5;
+                blocks[keyBlockIndex].vy = -3;
+                blocks[keyBlockIndex].rotV = 0.05;
+                blocks[keyBlockIndex].color = 'var(--danger)'; // Keep it red as it falls
+
+                // Make all other blocks fall
+                setTimeout(() => {
+                    blocks.forEach((block, index) => {
+                        if (!block.isKey) {
+                            block.static = false;
+                            // Random slight push
+                            block.vx = (Math.random() - 0.5) * 2;
+                            block.vy = (Math.random() - 0.8) * 5;
+                            block.rotV = (Math.random() - 0.5) * 0.1;
+                        }
+                    });
+                }, 200);
+            }
+            updateJenga();
+        };
+
+        // Initial setup
+        resizeJenga();
+      })();
+      
+      // ============================================
+      // ARCHITECTURE: Lego/Hexagonal Stability (Static)
+      // ============================================
+      (function() {
+        const canvas = document.getElementById('legoCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+
+        function drawHexagon(x, y, r, fill, stroke) {
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+                const angle = Math.PI / 3 * i;
+                ctx.lineTo(x + r * Math.cos(angle), y + r * Math.sin(angle));
+            }
+            ctx.closePath();
+            ctx.fillStyle = fill;
+            ctx.fill();
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        }
+
+        function drawLego() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const r = 25; // Hexagon radius
+            const h = r * Math.sqrt(3); // Height of hexagon
+            const w = 2 * r; // Width of hexagon
+            const cols = Math.floor(canvas.width / (r * 1.5)) - 1;
+            const rows = Math.floor(canvas.height / h) - 1;
+
+            for (let row = 0; row < rows; row++) {
+                for (let col = 0; col < cols; col++) {
+                    let x = r + col * r * 1.5;
+                    let y = h / 2 + row * h;
+                    
+                    // Offset odd rows
+                    if (row % 2 !== 0) x += r * 0.75;
+
+                    const fill = 'rgba(255, 215, 0, 0.1)';
+                    const stroke = 'rgba(255, 215, 0, 0.4)';
+
+                    // Draw connections (subtle lines indicating data flow, not physical dependence)
+                    if (col > 0) {
+                        ctx.strokeStyle = 'rgba(100, 116, 139, 0.2)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(x - r * 1.5, y);
+                        ctx.lineTo(x, y);
+                        ctx.stroke();
+                    }
+
+                    // Highlight one cell as the 'failed' one to demonstrate isolation
+                    const isFailedCell = (row === 3 && col === 3);
+                    if (isFailedCell) {
+                        drawHexagon(x, y, r, 'var(--danger-surface)', 'var(--danger)');
+                        // Add failure indicator (X)
+                        ctx.strokeStyle = 'var(--danger)';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.moveTo(x - 10, y - 10);
+                        ctx.lineTo(x + 10, y + 10);
+                        ctx.moveTo(x + 10, y - 10);
+                        ctx.lineTo(x - 10, y + 10);
+                        ctx.stroke();
+                    } else {
+                        drawHexagon(x, y, r, fill, stroke);
+                    }
+                }
+            }
+        }
+
+        function resizeLego() {
+          canvas.width = canvas.offsetWidth;
+          canvas.height = canvas.offsetHeight;
+          drawLego();
+        }
+        window.addEventListener('resize', resizeLego);
+        resizeLego();
+      })();
+      
+      // Implement Cockpit and Flow Canvas animations similarly using GSAP/Canvas if needed. 
+      // For this initial submission, the key is the Hero and Jenga/Lego contrast.
+    </script>
+  </body>
+</html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nexus‑Lynx — Live with your agents</title>
+  <meta name="description" content="You are the living center. Agents radiate out, act, and return with proof. Not machines we build — companions we live with." />
+  <style>
+    :root {
+      /* Your palette */
+      --canvas: #0b0f13;
+      --surface: #12171d;
+      --ink: #e6edf3;
+      --muted-ink: #9aa7b4;
+      --accent: #7cc3ff;   /* blue */
+      --logic: #86f6a9;    /* green */
+      --glow: #ffd98a;     /* gold */
+
+      /* Brand metallic */
+      --metal-text: linear-gradient(180deg, #cfd6de 0%, #9aa7b4 50%, #cfd6de 100%);
+      --photonic-border: rgba(255,255,255,0.08);
+      --glass-bg: rgba(255,255,255,0.04);
+      --glass-blur: saturate(140%) blur(12px);
+
+      /* Motion */
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-fast: 280ms;
+      --dur-med: 560ms;
+      --dur-slow: 900ms;
+
+      /* Layout */
+      --maxw: 1200px;
+      --radius: 16px;
+      --pad: clamp(56px, 12vw, 120px) 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      color: var(--ink);
+      background: radial-gradient(1200px 1200px at 60% 40%, #0f1419 0%, #0b0f13 55%, #080c10 100%);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+    a { color: var(--accent); text-decoration: none; }
+
+    /* Background canvases */
+    #bg-stars, #bg-string { position: fixed; inset: 0; z-index: -2; display: block; }
+    #bg-string { z-index: -1; mix-blend-mode: screen; opacity: 0.6; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 30;
+      backdrop-filter: var(--glass-blur);
+      background: linear-gradient(180deg, rgba(10,14,18,0.65), rgba(10,14,18,0.35));
+      border-bottom: 1px solid var(--photonic-border);
+    }
+    .nav { display:flex; align-items:center; justify-content:space-between; padding:14px 20px; max-width:var(--maxw); margin:0 auto; }
+    .brand { display:flex; align-items:center; gap:12px; font-weight:600; letter-spacing:.4px; }
+    .glyph {
+      width:28px; height:28px; border-radius:50%;
+      background: radial-gradient(120px 120px at 50% 50%, var(--accent) 0%, #3e6ea3 40%, #0b0f13 75%);
+      box-shadow: 0 0 18px rgba(124,195,255,0.4), inset 0 0 12px rgba(255,255,255,0.1);
+      border:1px solid var(--photonic-border);
+    }
+    .nav-links { display:flex; gap:18px; }
+    .nav-links a { color: var(--muted-ink); transition: color var(--dur-fast) var(--ease-smooth); }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* Sections */
+    section { padding: var(--pad); position: relative; }
+    .container { max-width: var(--maxw); margin: 0 auto; }
+
+    .kicker {
+      color: var(--muted-ink); font-size: 12px; letter-spacing: 1.6px; text-transform: uppercase;
+      display:inline-block; margin-bottom:10px;
+    }
+    .hero {
+      text-align:center; display:grid; gap:12px; justify-items:center;
+    }
+    .hero-title {
+      font-size: clamp(38px, 6.2vw, 72px);
+      line-height:1.06; margin: 10px 0 8px;
+      background: var(--metal-text); -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    .hero-sub {
+      color: var(--muted-ink); max-width: 800px; font-size: clamp(16px, 2.2vw, 18px);
+    }
+    .cta-row { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top: 14px; }
+    .btn {
+      padding: 12px 16px; border-radius: 10px; border:1px solid var(--photonic-border);
+      color: var(--ink); background: rgba(255,255,255,0.02);
+      transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) var(--ease-smooth), box-shadow var(--dur-fast) var(--ease-smooth);
+      cursor: pointer;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.16); box-shadow: 0 8px 28px rgba(124,195,255,0.15); }
+    .btn-primary { background: linear-gradient(180deg, #183043, #0f1c28); border-color: rgba(124,195,255,0.35); }
+    .btn-secondary { background: rgba(255,255,255,0.03); }
+
+    .divider {
+      height:1px; background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.12) 20%, rgba(255,255,255,0.12) 80%, rgba(255,255,255,0) 100%);
+      margin: 24px 0;
+    }
+
+    /* Act II: The living center (radiating) */
+    .center-grid {
+      display:grid; grid-template-columns: 1fr; gap:18px; justify-items:center; text-align:center;
+    }
+    .radiant-stage {
+      position:relative; width:100%; max-width: 980px; height: 520px;
+      border-radius: var(--radius);
+      background: var(--glass-bg); border: 1px solid var(--photonic-border);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.04);
+      overflow:hidden;
+    }
+    .pulse-core {
+      position:absolute; left:50%; top:50%; transform: translate(-50%, -50%);
+      width: 130px; height: 130px; border-radius: 50%;
+      background: radial-gradient(180px 180px at 50% 50%, var(--accent) 0%, var(--glow) 50%, var(--logic) 100%);
+      box-shadow: 0 0 40px rgba(124,195,255,0.35), 0 0 80px rgba(255,217,138,0.25), inset 0 0 18px rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.16);
+      animation: heartbeat 2.6s var(--ease-smooth) infinite;
+    }
+    @keyframes heartbeat {
+      0% { transform: translate(-50%, -50%) scale(1); }
+      10% { transform: translate(-50%, -50%) scale(1.06); }
+      25% { transform: translate(-50%, -50%) scale(1); }
+      35% { transform: translate(-50%, -50%) scale(1.04); }
+      60% { transform: translate(-50%, -50%) scale(1); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+
+    /* Radiating arms (SVG overlay inside stage) */
+    .radiant-svg { position:absolute; inset:0; pointer-events:none; filter: drop-shadow(0 6px 14px rgba(124,195,255,0.15)); }
+
+    /* Orbiting agent badges */
+    .agent-badge {
+      position:absolute; min-width: 180px; max-width: 220px; padding: 10px 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--photonic-border); border-radius: 12px;
+      backdrop-filter: var(--glass-blur);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.04);
+      transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) var(--ease-smooth);
+    }
+    .agent-badge:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.14); }
+    .agent-title { font-weight:600; font-size:14px; margin-bottom:6px; }
+    .agent-role { font-size:12px; color: var(--muted-ink); margin-bottom:8px; }
+    .agent-status { font-size:12px; color:#cfe7ff; }
+    .status-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; }
+
+    /* Act III: Return with proof */
+    .return-grid {
+      display:grid; grid-template-columns: 1fr 1fr; gap: 18px;
+    }
+    .card {
+      background: var(--glass-bg); border: 1px solid var(--photonic-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.04);
+    }
+    .card h3 {
+      margin:0 0 8px; font-size: 18px;
+      background: var(--metal-text); -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    .card p { color: var(--muted-ink); font-size: 14px; }
+
+    /* Reveal on scroll */
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity var(--dur-med) var(--ease-smooth), transform var(--dur-med) var(--ease-smooth); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .nav-links { display:none; }
+      .radiant-stage { height: 520px; }
+      .return-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background layers -->
+  <canvas id="bg-stars"></canvas>
+  <canvas id="bg-string"></canvas>
+
+  <header>
+    <div class="nav">
+      <div class="brand"><div class="glyph" aria-hidden="true"></div><span>Nexus‑Lynx</span></div>
+      <div class="nav-links">
+        <a href="#act-live">Live</a>
+        <a href="#act-radiate">Radiate</a>
+        <a href="#act-return">Return</a>
+        <a href="#act-cta">Begin</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Act I: You are the living center -->
+  <section id="act-live">
+    <div class="container hero">
+      <span class="kicker">You at the center</span>
+      <h1 class="hero-title">We are not building AI.<br>You are living with them.</h1>
+      <p class="hero-sub reveal">
+        Stand at the center. The agents radiate out, act in your world, and return with proof. The loop never stops, never dies.
+      </p>
+      <div class="cta-row">
+        <button class="btn btn-primary" id="ctaCenter">Step into the center</button>
+        <button class="btn btn-secondary" id="ctaLearn">Meet your agents</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Act II: The living center (radiation outward) -->
+  <section id="act-radiate">
+    <div class="container center-grid">
+      <span class="kicker">Radiation outward</span>
+      <h2 class="hero-title" style="font-size:clamp(28px,4.6vw,48px);">A pulse that sends squads into the world.</h2>
+      <p class="hero-sub reveal">
+        Like a symphony, an army, or a colony. Orchestrator, Guardian, Sentinel, Cartographer. They march, map, protect, and return.
+      </p>
+
+      <div class="radiant-stage" id="stage">
+        <!-- Center pulse -->
+        <div class="pulse-core" title="You are the living center"></div>
+
+        <!-- Radiating arms (drawn in JS) -->
+        <svg class="radiant-svg" id="radiantSvg"></svg>
+
+        <!-- Agent badges (orbit placements) -->
+        <div class="agent-badge" id="agent-orch" style="left: 60%; top: 16%;">
+          <div class="agent-title">Orchestrator</div>
+          <div class="agent-role">Squad · Intent</div>
+          <div class="agent-status"><span class="status-dot" style="background:var(--accent)"></span>Routing missions</div>
+        </div>
+
+        <div class="agent-badge" id="agent-guard" style="left: 14%; top: 26%;">
+          <div class="agent-title">Guardian</div>
+          <div class="agent-role">Squad · Contracts</div>
+          <div class="agent-status"><span class="status-dot" style="background:var(--logic)"></span>Protecting schemas</div>
+        </div>
+
+        <div class="agent-badge" id="agent-sent" style="left: 22%; top: 72%;">
+          <div class="agent-title">Sentinel</div>
+          <div class="agent-role">Squad · Proof</div>
+          <div class="agent-status"><span class="status-dot" style="background:var(--glow)"></span>Auditing lineage</div>
+        </div>
+
+        <div class="agent-badge" id="agent-cart" style="left: 74%; top: 66%;">
+          <div class="agent-title">Cartographer</div>
+          <div class="agent-role">Squad · Maps</div>
+          <div class="agent-status"><span class="status-dot" style="background:var(--accent)"></span>Unifying systems</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- Act III: The return (never-ending loop) -->
+  <section id="act-return">
+    <div class="container">
+      <span class="kicker">Return with proof</span>
+      <h2 class="hero-title" style="font-size:clamp(28px,4.6vw,48px);">They act. They return. The lifeline learns.</h2>
+      <div class="return-grid">
+        <div class="card reveal">
+          <h3>Daily brief</h3>
+          <p>“Good morning. Rhythm stable. 3 items require governance.” Your agents summarize, propose, and queue actions — human stays in control.</p>
+        </div>
+        <div class="card reveal">
+          <h3>Proof of work</h3>
+          <p>Trace nodes, lineage paths, exportable logs. A conscience for your stack, continuous and contextual.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- CTA -->
+  <section id="act-cta">
+    <div class="container hero">
+      <span class="kicker">Begin</span>
+      <h2 class="hero-title" style="font-size:clamp(28px,4.6vw,48px);">Step into the center. Live with your agents.</h2>
+      <p class="hero-sub reveal">You pull the thread once. They move together. And they keep moving.</p>
+      <div class="cta-row">
+        <button class="btn btn-primary" id="ctaBegin">Begin the loop</button>
+        <button class="btn btn-secondary" id="ctaWhitepaper">Kernel & governance</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /* Stars background (subtle, performant) */
+    (function(){
+      const c = document.getElementById('bg-stars'), ctx = c.getContext('2d');
+      function resize(){ c.width = innerWidth; c.height = innerHeight; }
+      resize(); addEventListener('resize', resize);
+      const stars = Array.from({length: 180}, () => ({
+        x: Math.random()*innerWidth,
+        y: Math.random()*innerHeight,
+        r: Math.random()*1.6 + 0.2,
+        s: Math.random()*0.6 + 0.2
+      }));
+      function draw(){
+        ctx.clearRect(0,0,c.width,c.height);
+        stars.forEach(st => {
+          ctx.globalAlpha = 0.35 + Math.sin(Date.now()*0.001*st.s)*0.2;
+          ctx.fillStyle = '#bcd8ff';
+          ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI*2); ctx.fill();
+        });
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    /* Living string (gentle wave responding to mouse) */
+    (function(){
+      const canvas = document.getElementById('bg-string'), ctx = canvas.getContext('2d');
+      function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+      resize(); addEventListener('resize', resize);
+
+      let points = []; const count = 64;
+      function init(){
+        points = [];
+        for (let i=0;i<count;i++){
+          points.push({x:(i/(count-1))*innerWidth, y:innerHeight*0.42, vy:0});
+        }
+      }
+      init(); addEventListener('resize', init);
+
+      let mx = innerWidth/2, my = innerHeight*0.42, active=false;
+      addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; active = true; });
+      addEventListener('mouseleave', () => { active = false; });
+
+      function step(){
+        for (let i=0;i<count;i++){
+          const p=points[i], dx=p.x-mx, dy=p.y-my, d=Math.hypot(dx,dy);
+          const inf=Math.max(0, 1 - d/220);
+          p.vy += (active ? (dy/d||0)*inf*0.9 : 0);
+          p.vy *= 0.92; p.y += p.vy;
+          p.y += (innerHeight*0.44 - p.y)*0.02;
+        }
+      }
+      function draw(){
+        step();
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        const grad = ctx.createLinearGradient(0,0,canvas.width,0);
+        grad.addColorStop(0,'#7cc3ff'); grad.addColorStop(0.5,'#ffd98a'); grad.addColorStop(1,'#86f6a9');
+        ctx.lineWidth = 2.4; ctx.strokeStyle = grad;
+        ctx.beginPath();
+        for (let i=0;i<count;i++){
+          const p=points[i], nx=points[i+1]?.x??p.x, ny=points[i+1]?.y??p.y;
+          const cx=(p.x+nx)/2, cy=(p.y+ny)/2;
+          if (i===0) ctx.moveTo(p.x,p.y); else ctx.quadraticCurveTo(p.x,p.y,cx,cy);
+        }
+        ctx.stroke();
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    /* Reveal on scroll */
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+    }, {threshold: 0.15});
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    /* Radiant arms (SVG paths that self-draw and loop) */
+    (function(){
+      const stage = document.getElementById('stage');
+      const svg = document.getElementById('radiantSvg');
+
+      function drawArms(){
+        const r = stage.getBoundingClientRect();
+        svg.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
+        svg.innerHTML = '';
+
+        const cx = r.width/2, cy = r.height/2;
+        const arms = 7; // squads radiating
+        const len = Math.min(r.width, r.height) * 0.38;
+
+        for (let i=0;i<arms;i++){
+          const angle = (Math.PI*2/arms) * i;
+          const ex = cx + Math.cos(angle)*len;
+          const ey = cy + Math.sin(angle)*len;
+
+          const ctrl1 = { x: cx + Math.cos(angle)*len*0.35, y: cy + Math.sin(angle - 0.3)*len*0.25 };
+          const ctrl2 = { x: cx + Math.cos(angle)*len*0.75, y: cy + Math.sin(angle + 0.3)*len*0.55 };
+
+          const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+          const d = `M ${cx} ${cy} C ${ctrl1.x} ${ctrl1.y}, ${ctrl2.x} ${ctrl2.y}, ${ex} ${ey}`;
+          path.setAttribute('d', d);
+          path.setAttribute('fill','none');
+          path.setAttribute('stroke', i%2===0 ? '#7cc3ff' : '#86f6a9');
+          path.setAttribute('stroke-width','2');
+          path.setAttribute('stroke-linecap','round');
+          const dash = 300; path.setAttribute('stroke-dasharray', dash);
+          path.setAttribute('stroke-dashoffset', dash);
+          svg.appendChild(path);
+
+          // animate draw and undraw in a loop
+          const animateDraw = () => {
+            path.animate([{ strokeDashoffset: dash }, { strokeDashoffset: 0 }], { duration: 1600, easing: 'ease-out', fill:'forwards' })
+              .finished.then(() => {
+                path.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -dash }], { duration: 2200, easing: 'ease-in', fill:'forwards' })
+                  .finished.then(() => { setTimeout(animateDraw, 240 + i*80); });
+              });
+          };
+          setTimeout(animateDraw, 240 + i*80);
+        }
+      }
+
+      drawArms();
+      addEventListener('resize', drawArms);
+    })();
+
+    /* CTA interactions (placeholders) */
+    document.getElementById('ctaCenter').addEventListener('click', () => {
+      alert('Center mode: You stand at the core. Agents radiate outward (placeholder).');
+    });
+    document.getElementById('ctaLearn').addEventListener('click', () => {
+      alert('Meet your agents: Orchestrator, Guardian, Sentinel, Cartographer (placeholder).');
+    });
+    document.getElementById('ctaBegin').addEventListener('click', () => {
+      alert('Begin the loop: Deploy → Act → Return → Learn (placeholder).');
+    });
+    document.getElementById('ctaWhitepaper').addEventListener('click', () => {
+      alert('Kernel & governance whitepaper (placeholder).');
+    });
+  </script>
+</body>
+</html>

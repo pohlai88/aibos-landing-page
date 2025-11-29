@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI-BOS Nexus | Fly High, Stay Grounded</title>
+    <meta
+      name="description"
+      content="The world's first AI governance platform built by business executives + AI. Unleash AI's power while maintaining unwavering control."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <style>
+      :root {
+        --canvas: #0a0a0b;
+        --surface: #161618;
+        --ink: #f2f0e9;
+        --accent: #d4a373;
+        --logic: #64748b;
+        --glow: rgba(212, 163, 115, 0.5);
+        --danger: #be123c;
+      }
+
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+
+      body {
+        font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+        background-color: var(--canvas);
+        color: var(--ink);
+        overflow-x: hidden;
+        line-height: 1.6;
+      }
+
+      .bg-noise {
+        position: fixed;
+        inset: 0;
+        opacity: 0.035;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .border-photonic {
+        position: relative;
+        background: var(--surface);
+        border: 1px solid transparent;
+        border-radius: 0.5rem;
+      }
+
+      .border-photonic::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 0.5rem;
+        padding: 1px;
+        background: linear-gradient(135deg, rgba(242,240,233,0.2) 0%, rgba(100,116,139,0.1) 50%, transparent 100%);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+      }
+
+      .border-photonic-amber {
+        position: relative;
+        background: var(--surface);
+        border: 1px solid transparent;
+        border-radius: 0.5rem;
+      }
+
+      .border-photonic-amber::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 0.5rem;
+        padding: 1px;
+        background: linear-gradient(135deg, rgba(212,163,115,0.4) 0%, rgba(212,163,115,0.1) 50%, transparent 100%);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        pointer-events: none;
+      }
+
+      .text-metallic {
+        background: linear-gradient(180deg, #ffffff 0%, #f2f0e9 50%, #9ca3af 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        position: relative;
+        z-index: 10;
+      }
+
+      @media (max-width: 768px) { .container { padding: 0 1.5rem; } }
+
+      .text-muted { color: var(--logic); }
+      .text-accent { color: var(--accent); }
+      .text-center { text-align: center; }
+      .data-font { font-family: "JetBrains Mono", monospace; }
+      .body-sm { font-size: 0.9375rem; line-height: 1.6; }
+      .card { padding: 2rem; border-radius: 0.5rem; }
+
+      /* Navigation */
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        padding: 1.5rem 0;
+        backdrop-filter: blur(20px);
+        background: rgba(10, 10, 11, 0.7);
+        border-bottom: 1px solid rgba(242, 240, 233, 0.1);
+      }
+
+      nav .container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        cursor: pointer;
+      }
+
+      .logo-lynx {
+        width: 48px;
+        height: 48px;
+        transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      }
+
+      .logo:hover .logo-lynx { transform: scale(1.1); }
+
+      .logo-text {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--accent);
+        letter-spacing: -0.02em;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 2rem;
+        list-style: none;
+      }
+
+      .nav-links a {
+        color: var(--ink);
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: color 0.3s;
+      }
+
+      .nav-links a:hover { color: var(--accent); }
+
+      @media (max-width: 768px) { .nav-links { gap: 1rem; font-size: 0.8rem; } }
+
+      @media (max-width: 540px) {
+        nav .container { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+        .nav-links { width: 100%; justify-content: flex-start; flex-wrap: wrap; }
+      }
+
+      /* Hero */
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        padding: 8rem 0 4rem;
+        overflow: hidden;
+      }
+
+      .hero-canvas-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+      }
+
+      #heroCanvas { width: 100%; height: 100%; cursor: grab; }
+      #heroCanvas:active { cursor: grabbing; }
+
+      .hero-content {
+        text-align: center;
+        z-index: 10;
+        position: relative;
+        pointer-events: none;
+      }
+
+      .hero-content a, .hero-content button { pointer-events: auto; }
+
+      .hero .kicker {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.75rem;
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        margin-bottom: 1rem;
+        display: block;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.5rem, 7vw, 5rem);
+        font-weight: 900;
+        line-height: 1.1;
+        margin-bottom: 1.5rem;
+        letter-spacing: -0.04em;
+      }
+
+      .hero .subtitle {
+        font-size: clamp(1.125rem, 2.5vw, 1.5rem);
+        color: var(--logic);
+        margin-bottom: 1.5rem;
+        font-weight: 400;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .value-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        justify-content: center;
+        margin: 1.5rem auto 2rem;
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--logic);
+      }
+
+      .value-strip span {
+        padding: 0.5rem 0.9rem;
+        border-radius: 999px;
+        border: 1px solid rgba(212, 163, 115, 0.3);
+        background: rgba(10, 10, 11, 0.6);
+      }
+
+      .hero-instruction {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.75rem;
+        color: var(--accent);
+        margin-top: 2rem;
+        opacity: 0.8;
+      }
+
+      /* Buttons */
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem 2rem;
+        background: var(--accent);
+        color: var(--canvas);
+        border: none;
+        border-radius: 999px;
+        font-family: "Inter", sans-serif;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        text-decoration: none;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px var(--glow);
+      }
+
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 1rem 2rem;
+        background: transparent;
+        color: var(--ink);
+        border: 1px solid rgba(242, 240, 233, 0.2);
+        border-radius: 999px;
+        font-family: "Inter", sans-serif;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        text-decoration: none;
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--accent);
+        background: rgba(212, 163, 115, 0.1);
+      }
+
+      .cta-group {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+      }
+
+      /* Sections */
+      main section {
+        position: relative;
+        z-index: 10;
+        padding: 6rem 0;
+      }
+
+      .section-title {
+        font-size: clamp(2rem, 5vw, 3.5rem);
+        font-weight: 700;
+        line-height: 1.2;
+        margin-bottom: 1rem;
+        letter-spacing: -0.02em;
+      }
+
+      .section-subtitle {
+        font-size: clamp(1.125rem, 2vw, 1.5rem);
+        color: var(--logic);
+        max-width: 700px;
+        margin: 0 auto 3rem;
+      }
+
+      /* Lynx Story */
+      .lynx-story {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        align-items: center;
+        margin: 4rem 0;
+      }
+
+      @media (max-width: 768px) { .lynx-story { grid-template-columns: 1fr; } }
+
+      .lynx-visual {
+        position: relative;
+        height: 400px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .lynx-illustration { width: 300px; height: 300px; }
+
+      .lynx-narrative h3 {
+        font-size: 1.75rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        color: var(--accent);
+      }
+
+      .lynx-narrative p {
+        color: var(--logic);
+        font-size: 1.125rem;
+        line-height: 1.8;
+        margin-bottom: 1.5rem;
+      }
+
+      .lynx-narrative .highlight {
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      /* Architecture */
+      .architecture-comparison {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 3rem;
+        margin-top: 3rem;
+      }
+
+      @media (max-width: 768px) { .architecture-comparison { grid-template-columns: 1fr; } }
+
+      .architecture-panel {
+        position: relative;
+        padding: 2rem;
+        border-radius: 0.5rem;
+        min-height: 500px;
+        overflow: hidden;
+      }
+
+      .architecture-panel.jenga { border-left: 4px solid var(--danger); }
+      .architecture-panel.lego { border-left: 4px solid var(--accent); }
+
+      .architecture-panel h3 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+      }
+
+      .architecture-panel.jenga h3 { color: var(--danger); }
+      .architecture-panel.lego h3 { color: var(--accent); }
+
+      .architecture-panel .arch-subtitle {
+        font-size: 0.875rem;
+        color: var(--logic);
+        margin-bottom: 1rem;
+      }
+
+      .architecture-canvas {
+        width: 100%;
+        height: 280px;
+        margin: 1.5rem 0;
+        border-radius: 0.5rem;
+        background: rgba(10, 10, 11, 0.5);
+      }
+
+      .architecture-caption {
+        font-size: 0.9375rem;
+        color: var(--logic);
+        line-height: 1.6;
+      }
+
+      .btn-group {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1.5rem;
+        flex-wrap: wrap;
+      }
+
+      .collapse-trigger {
+        padding: 0.75rem 1.5rem;
+        background: var(--danger);
+        color: white;
+        border: none;
+        border-radius: 0.5rem;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .collapse-trigger:hover {
+        transform: scale(1.02);
+        box-shadow: 0 4px 20px rgba(190, 18, 60, 0.5);
+      }
+
+      .reset-trigger {
+        padding: 0.75rem 1.5rem;
+        background: transparent;
+        color: var(--danger);
+        border: 1px solid rgba(190, 18, 60, 0.5);
+        border-radius: 0.5rem;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .reset-trigger:hover { background: rgba(190, 18, 60, 0.1); }
+
+      .success-badge {
+        margin-top: 1.5rem;
+        padding: 0.75rem 1.5rem;
+        background: rgba(212, 163, 115, 0.1);
+        border-radius: 0.5rem;
+        border-left: 3px solid var(--accent);
+        font-size: 0.875rem;
+        color: var(--accent);
+      }
+
+      /* How It Works */
+      .how-it-works {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+        margin: 4rem 0;
+      }
+
+      @media (max-width: 768px) { .how-it-works { grid-template-columns: 1fr; } }
+
+      .step-card {
+        padding: 2rem;
+        text-align: center;
+      }
+
+      .step-number {
+        width: 48px;
+        height: 48px;
+        margin: 0 auto 1.5rem;
+        border-radius: 50%;
+        background: rgba(212, 163, 115, 0.2);
+        border: 2px solid var(--accent);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--accent);
+      }
+
+      .step-card h4 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        color: var(--ink);
+      }
+
+      .step-card p {
+        font-size: 0.9375rem;
+        color: var(--logic);
+        line-height: 1.6;
+      }
+
+      /* Cockpit */
+      .cockpit-visual {
+        position: relative;
+        height: 500px;
+        margin: 3rem 0;
+        border-radius: 0.5rem;
+        overflow: hidden;
+      }
+
+      #cockpitCanvas {
+        width: 100%;
+        height: 100%;
+        background: var(--surface);
+        border-radius: 0.5rem;
+      }
+
+      .cockpit-legend {
+        display: flex;
+        justify-content: center;
+        gap: 3rem;
+        flex-wrap: wrap;
+        margin-top: 2rem;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 0.875rem;
+        color: var(--logic);
+      }
+
+      .legend-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+      }
+
+      .legend-dot.aibos { background: var(--accent); box-shadow: 0 0 10px var(--glow); }
+      .legend-dot.partners { background: var(--logic); }
+
+      /* Orchestras */
+      .flow-container {
+        position: relative;
+        height: 600px;
+        border-radius: 0.5rem;
+        overflow: hidden;
+      }
+
+      #flowCanvas {
+        width: 100%;
+        height: 100%;
+        background: var(--surface);
+        border-radius: 0.5rem;
+      }
+
+      .flow-narrative {
+        text-align: center;
+        margin-top: 2rem;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      /* Footer */
+      footer {
+        padding: 4rem 0 2rem;
+        border-top: 1px solid rgba(242, 240, 233, 0.1);
+        margin-top: 6rem;
+      }
+
+      .footer-content {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 3rem;
+        margin-bottom: 3rem;
+      }
+
+      .footer-section h4 {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+        color: var(--accent);
+      }
+
+      .footer-section a {
+        display: block;
+        color: var(--logic);
+        text-decoration: none;
+        font-size: 0.875rem;
+        margin-bottom: 0.5rem;
+        transition: color 0.3s;
+      }
+
+      .footer-section a:hover { color: var(--accent); }
+
+      .footer-bottom {
+        text-align: center;
+        padding-top: 2rem;
+        border-top: 1px solid rgba(242, 240, 233, 0.1);
+        color: var(--logic);
+        font-size: 0.875rem;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-noise" aria-hidden="true"></div>
+
+    <nav aria-label="Primary navigation">
+      <div class="container">
+        <div class="logo">
+          <svg class="logo-lynx" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI-BOS Lynx logo">
+            <ellipse cx="50" cy="55" rx="25" ry="20" fill="none" stroke="#d4a373" stroke-width="2"/>
+            <circle cx="50" cy="30" r="15" fill="none" stroke="#d4a373" stroke-width="2"/>
+            <path d="M38 20 L35 8 L43 18" fill="none" stroke="#d4a373" stroke-width="2" stroke-linecap="round"/>
+            <path d="M62 20 L65 8 L57 18" fill="none" stroke="#d4a373" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="44" cy="28" r="3" fill="#d4a373"/>
+            <circle cx="56" cy="28" r="3" fill="#d4a373"/>
+            <path d="M50 75 Q 60 85 75 80" stroke="#d4a373" stroke-width="1.5" fill="none" stroke-dasharray="4 2"/>
+          </svg>
+          <span class="logo-text">AI-BOS</span>
+        </div>
+        <ul class="nav-links">
+          <li><a href="#story">Our Story</a></li>
+          <li><a href="#architecture">Architecture</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#contact" class="btn-primary" style="padding: 0.5rem 1.5rem; font-size: 0.875rem">Get Started</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero" id="hero">
+        <div class="hero-canvas-container">
+          <canvas id="heroCanvas" aria-hidden="true"></canvas>
+        </div>
+        <div class="container">
+          <div class="hero-content">
+            <span class="kicker">Built by Business Executives + AI</span>
+            <h1 class="text-metallic">Fly High.<br/>Stay Grounded.</h1>
+            <p class="subtitle">
+              Unleash AI's power while maintaining <strong style="color: var(--accent);">unwavering control</strong>.<br/>
+              The thread in your hand keeps AI soaring — without drifting away.
+            </p>
+            
+            <div class="value-strip">
+              <span>✓ Zero-drift AI governance</span>
+              <span>✓ MFRS / IFRS-ready from day one</span>
+              <span>✓ Built for executives, not engineers</span>
+            </div>
+            
+            <div class="cta-group">
+              <a href="#contact" class="btn-primary">Request a Guided Flight</a>
+              <a href="#story" class="btn-secondary">Meet Lynx →</a>
+            </div>
+            <p class="hero-instruction">↑ Move your cursor — you're holding the thread</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Lynx Story -->
+      <section id="story" style="background: rgba(22, 22, 24, 0.3);">
+        <div class="container">
+          <div class="lynx-story">
+            <div class="lynx-visual">
+              <svg class="lynx-illustration" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration of Lynx walking from thorns toward light">
+                <path d="M0 250 Q 75 230 150 250 Q 225 270 300 240" stroke="#64748b" stroke-width="2" fill="none"/>
+                <g opacity="0.3">
+                  <path d="M20 220 L30 200 L40 220" stroke="#64748b" stroke-width="1"/>
+                  <path d="M50 210 L60 185 L70 210" stroke="#64748b" stroke-width="1"/>
+                  <path d="M80 215 L90 190 L100 215" stroke="#64748b" stroke-width="1"/>
+                </g>
+                <ellipse cx="180" cy="200" rx="50" ry="35" fill="none" stroke="#d4a373" stroke-width="2.5"/>
+                <circle cx="230" cy="160" r="25" fill="none" stroke="#d4a373" stroke-width="2.5"/>
+                <path d="M218 142 L210 120 L225 138" fill="none" stroke="#d4a373" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M242 142 L250 120 L235 138" fill="none" stroke="#d4a373" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="222" cy="158" r="5" fill="#d4a373"/>
+                <circle cx="238" cy="158" r="5" fill="#d4a373"/>
+                <line x1="150" y1="235" x2="145" y2="270" stroke="#d4a373" stroke-width="2.5"/>
+                <line x1="170" y1="235" x2="175" y2="275" stroke="#d4a373" stroke-width="2.5"/>
+                <line x1="195" y1="235" x2="190" y2="270" stroke="#d4a373" stroke-width="2.5"/>
+                <line x1="210" y1="230" x2="220" y2="265" stroke="#d4a373" stroke-width="2.5"/>
+                <circle cx="280" cy="100" r="30" fill="url(#lightGradient)" opacity="0.6"/>
+                <defs>
+                  <radialGradient id="lightGradient">
+                    <stop offset="0%" stop-color="#d4a373"/>
+                    <stop offset="100%" stop-color="transparent"/>
+                  </radialGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="lynx-narrative">
+              <h3>Why Lynx?</h3>
+              <p>
+                The Lynx is known for her <span class="highlight">keen vision</span> and the wisdom to survive the harshest conditions. 
+                <span class="highlight">She doesn't take the easy path — she finds the better one.</span>
+              </p>
+              <p>
+                This wisdom is the <span class="highlight">thread</span> that keeps the promise of AI 
+                connected to the reality of your business needs. AI-BOS was born from the same spirit — 
+                built by business executives who faced system breakdowns, million-ringgit losses, 
+                and the frustration of technology that didn't understand business.
+              </p>
+              <p>
+                <span class="highlight">No tech background needed.</span> Just the wisdom to know 
+                there's a better way — and the courage to walk it.
+                <span class="highlight">Lynx doesn't just "use" AI. She conducts a team of AI agents 
+                that build, test, and guard every move your systems make.</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Architecture -->
+      <section id="architecture">
+        <div class="container">
+          <h2 class="section-title text-center text-metallic">The Day Everything Collapsed</h2>
+          <p class="section-subtitle text-center">
+            A printer setting. That's all it took. One misconfigured printer brought down 
+            a multi-million ringgit system. Because everything was connected to everything.
+          </p>
+          
+          <div class="architecture-comparison">
+            <div class="architecture-panel jenga border-photonic card">
+              <h3>Jenga Architecture</h3>
+              <p class="arch-subtitle">Monolithic — everything depends on everything else</p>
+              <canvas id="jengaCanvas" class="architecture-canvas" aria-hidden="true"></canvas>
+              <p class="architecture-caption">
+                One piece falls, the whole tower collapses. A printer error crashes your ERP. 
+                A database timeout kills your invoicing. This is the nightmare.
+              </p>
+              <div class="btn-group">
+                <button class="collapse-trigger" id="triggerCollapse">⚠️ Simulate Printer Failure</button>
+                <button class="reset-trigger" id="resetCollapse">↺ Reset</button>
+              </div>
+            </div>
+            
+            <div class="architecture-panel lego border-photonic-amber card">
+              <h3>Hexagonal Architecture</h3>
+              <p class="arch-subtitle">AI-BOS — Failures are isolated, business continues</p>
+              <canvas id="legoCanvas" class="architecture-canvas" aria-hidden="true"></canvas>
+              <p class="architecture-caption">
+                Each cell is independent. Printer fails? The system gracefully degrades. 
+                Your core operations continue. No more 3am panic calls.
+              </p>
+              <div class="success-badge">✓ Cell-based isolation. Failures don't cascade.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Golden Cockpit -->
+      <section id="cockpit" style="background: rgba(22, 22, 24, 0.3);">
+        <div class="container">
+          <h2 class="section-title text-center text-metallic">The Golden Cockpit</h2>
+          <p class="section-subtitle text-center">
+            We don't fight competitors. We're the missing piece they need. 
+            AI-BOS fills the gaps that others can't — especially for Malaysia.
+          </p>
+          
+          <div class="cockpit-visual">
+            <canvas id="cockpitCanvas" aria-hidden="true"></canvas>
+          </div>
+          
+          <div class="cockpit-legend">
+            <div class="legend-item">
+              <span class="legend-dot aibos"></span>
+              <span>AI-BOS Nexus (The Governing Hub)</span>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot partners"></span>
+              <span>Your Existing Systems</span>
+            </div>
+          </div>
+          
+          <div style="max-width: 700px; margin: 2rem auto; text-align: center;">
+            <p class="text-muted">
+              SAP, Oracle, Snowflake, Databricks — they're all good at what they do. 
+              But who translates <span class="text-accent">your intent</span> into 
+              <span class="text-accent">their actions</span>? 
+              AI-BOS is <strong style="color: var(--accent);">THE NEXUS</strong> — it 
+              <em>translates</em> your intent, <em>orchestrates</em> their actions, 
+              and <em>governs</em> the overall business flight.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- How It Works -->
+      <section id="how-it-works">
+        <div class="container">
+          <h2 class="section-title text-center text-metallic">How It Works</h2>
+          <p class="section-subtitle text-center">
+            Three steps from chaos to clarity. No engineering degree required.
+          </p>
+          
+          <div class="how-it-works">
+            <div class="step-card border-photonic card">
+              <div class="step-number">1</div>
+              <h4>Connect Your Systems</h4>
+              <p>SAP, Oracle, Snowflake, your ERP — we plug into what you already have. No rip-and-replace.</p>
+            </div>
+            <div class="step-card border-photonic card">
+              <div class="step-number">2</div>
+              <h4>Teach Your Rules</h4>
+              <p>Compliance requirements, playbooks, who can do what. Your policies become AI-enforceable contracts.</p>
+            </div>
+            <div class="step-card border-photonic card">
+              <div class="step-number">3</div>
+              <h4>Let Lynx Orchestrate</h4>
+              <p>AI agents translate your intent into safe actions. Every decision auditable, every action reversible.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 Orchestras -->
+      <section id="orchestras" style="background: rgba(22, 22, 24, 0.3);">
+        <div class="container">
+          <h2 class="section-title text-center text-metallic">8 Domain Orchestras</h2>
+          <p class="section-subtitle text-center">
+            Business doesn't move in straight lines. Neither do our orchestras. 
+            They flow, adapt, and respond — like life itself.
+          </p>
+          
+          <div class="flow-container">
+            <canvas id="flowCanvas" aria-hidden="true"></canvas>
+          </div>
+          
+          <div class="flow-narrative">
+            <p class="text-muted">
+              Finance flows into Compliance. Compliance feeds Observability. 
+              UX/UI responds to user feedback. Backend adapts to load. 
+              <span class="text-accent">Everything is connected, but nothing is dependent.</span>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final CTA -->
+      <section id="contact" style="padding: 8rem 0;">
+        <div class="container">
+          <div class="text-center">
+            <h2 class="section-title text-metallic">Your Journey Starts Here</h2>
+            <p class="section-subtitle">
+              Like Lynx, you don't need to settle for the path everyone else takes. 
+              There's a better way — and we'll walk it with you.
+            </p>
+            <div class="cta-group">
+              <a href="mailto:sales@aibos-platform.com" class="btn-primary">Request a Guided Flight</a>
+              <a href="mailto:sales@aibos-platform.com" class="btn-secondary">See the Cockpit Demo</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container">
+        <div class="footer-content">
+          <div class="footer-section">
+            <h4>Product</h4>
+            <a href="#architecture">Architecture</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="#orchestras">Orchestras</a>
+          </div>
+          <div class="footer-section">
+            <h4>Company</h4>
+            <a href="#story">Our Story</a>
+            <a href="mailto:sales@aibos-platform.com">Sales</a>
+          </div>
+          <div class="footer-section">
+            <h4>Contact</h4>
+            <a href="mailto:sales@aibos-platform.com">sales@aibos-platform.com</a>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>© 2025 AI-BOS Platform. Built by Business Executives + AI.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const prefersReducedMotion = window.matchMedia && 
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const rootStyles = getComputedStyle(document.documentElement);
+      const inkColor = rootStyles.getPropertyValue('--ink').trim() || '#f2f0e9';
+      const accentColor = rootStyles.getPropertyValue('--accent').trim() || '#d4a373';
+      const logicColor = rootStyles.getPropertyValue('--logic').trim() || '#64748b';
+      const dangerColor = rootStyles.getPropertyValue('--danger').trim() || '#be123c';
+
+      function resizeCanvas(canvas, ctx) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { width: rect.width, height: rect.height };
+      }
+
+      // ============================================
+      // HERO: Thread Metaphor
+      // ============================================
+      (function() {
+        const canvas = document.getElementById('heroCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        
+        let mouseX = 0, mouseY = 0, kiteX = 0, kiteY = 0;
+        let width = 0, height = 0;
+        
+        function resize() {
+          const dims = resizeCanvas(canvas, ctx);
+          width = dims.width;
+          height = dims.height;
+          kiteX = width * 0.7;
+          kiteY = height * 0.3;
+          mouseX = width * 0.3;
+          mouseY = height * 0.7;
+        }
+        
+        window.addEventListener('resize', resize);
+        resize();
+        
+        canvas.addEventListener('mousemove', (e) => {
+          const rect = canvas.getBoundingClientRect();
+          mouseX = e.clientX - rect.left;
+          mouseY = e.clientY - rect.top;
+        });
+        
+        canvas.addEventListener('touchmove', (e) => {
+          const rect = canvas.getBoundingClientRect();
+          mouseX = e.touches[0].clientX - rect.left;
+          mouseY = e.touches[0].clientY - rect.top;
+        });
+        
+        function drawStatic() {
+          ctx.clearRect(0, 0, width, height);
+          ctx.beginPath();
+          ctx.moveTo(width * 0.3, height * 0.7);
+          ctx.quadraticCurveTo(width * 0.5, height * 0.6, width * 0.7, height * 0.3);
+          ctx.strokeStyle = 'rgba(212, 163, 115, 0.6)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          
+          ctx.beginPath();
+          ctx.arc(width * 0.3, height * 0.7, 8, 0, Math.PI * 2);
+          ctx.fillStyle = inkColor;
+          ctx.fill();
+          
+          const kx = width * 0.7, ky = height * 0.3;
+          ctx.beginPath();
+          ctx.moveTo(kx, ky - 30);
+          ctx.lineTo(kx + 25, ky);
+          ctx.lineTo(kx, ky + 30);
+          ctx.lineTo(kx - 25, ky);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(212, 163, 115, 0.3)';
+          ctx.fill();
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          
+          ctx.font = '12px JetBrains Mono';
+          ctx.fillStyle = 'rgba(242, 240, 233, 0.6)';
+          ctx.textAlign = 'center';
+          ctx.fillText('YOU', width * 0.3, height * 0.7 + 25);
+          ctx.fillText('AI', kx, ky + 50);
+        }
+        
+        function animate() {
+          ctx.clearRect(0, 0, width, height);
+          
+          const targetKiteX = mouseX + 300;
+          const targetKiteY = mouseY - 200;
+          kiteX += (targetKiteX - kiteX) * 0.02;
+          kiteY += (targetKiteY - kiteY) * 0.02;
+          kiteX += Math.sin(Date.now() * 0.001) * 0.5;
+          kiteY += Math.cos(Date.now() * 0.0015) * 0.3;
+          
+          ctx.beginPath();
+          ctx.moveTo(mouseX, mouseY);
+          const midX = (mouseX + kiteX) / 2;
+          const midY = (mouseY + kiteY) / 2 + 50;
+          ctx.quadraticCurveTo(midX, midY, kiteX, kiteY);
+          ctx.strokeStyle = 'rgba(212, 163, 115, 0.6)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.shadowBlur = 15;
+          ctx.shadowColor = 'rgba(212, 163, 115, 0.5)';
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          
+          ctx.beginPath();
+          ctx.arc(mouseX, mouseY, 8, 0, Math.PI * 2);
+          ctx.fillStyle = inkColor;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(212, 163, 115, 0.8)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          
+          ctx.beginPath();
+          ctx.moveTo(kiteX, kiteY - 30);
+          ctx.lineTo(kiteX + 25, kiteY);
+          ctx.lineTo(kiteX, kiteY + 30);
+          ctx.lineTo(kiteX - 25, kiteY);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(212, 163, 115, 0.3)';
+          ctx.fill();
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.shadowBlur = 20;
+          ctx.shadowColor = 'rgba(212, 163, 115, 0.5)';
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          
+          ctx.font = '12px JetBrains Mono';
+          ctx.fillStyle = 'rgba(242, 240, 233, 0.6)';
+          ctx.textAlign = 'center';
+          ctx.fillText('YOU', mouseX, mouseY + 25);
+          ctx.fillText('AI', kiteX, kiteY + 50);
+          
+          requestAnimationFrame(animate);
+        }
+        
+        if (prefersReducedMotion) drawStatic();
+        else animate();
+      })();
+
+      // ============================================
+      // JENGA: Collapsing Tower
+      // ============================================
+      (function() {
+        const canvas = document.getElementById('jengaCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        
+        let collapsed = false, collapseProgress = 0;
+        let blocks = [];
+        let width = 0, height = 0;
+        const blockWidth = 80, blockHeight = 25;
+        
+        function initBlocks() {
+          blocks = [];
+          const startX = width / 2 - blockWidth / 2;
+          const startY = height - 50;
+          
+          for (let i = 0; i < 8; i++) {
+            blocks.push({
+              x: startX + (Math.random() - 0.5) * 10,
+              y: startY - (i * blockHeight),
+              baseX: startX + (Math.random() - 0.5) * 10,
+              baseY: startY - (i * blockHeight),
+              rotation: 0,
+              velocityX: 0,
+              velocityY: 0,
+              rotationVelocity: 0,
+              color: logicColor,
+              label: i === 2 ? 'PRINTER' : null
+            });
+          }
+          blocks[2].color = dangerColor;
+        }
+        
+        function resize() {
+          const dims = resizeCanvas(canvas, ctx);
+          width = dims.width;
+          height = dims.height;
+          initBlocks();
+        }
+        
+        window.addEventListener('resize', resize);
+        resize();
+        
+        function draw() {
+          ctx.clearRect(0, 0, width, height);
+          
+          if (collapsed) {
+            collapseProgress = Math.min(collapseProgress + 0.02, 1);
+            blocks.forEach((block, i) => {
+              if (i >= 2) {
+                block.velocityY += 0.5;
+                block.velocityX += (Math.random() - 0.5) * 2;
+                block.rotationVelocity += (Math.random() - 0.5) * 0.1;
+                block.x += block.velocityX * collapseProgress;
+                block.y += block.velocityY * collapseProgress;
+                block.rotation += block.rotationVelocity * collapseProgress;
+              }
+            });
+          }
+          
+          if (!collapsed) {
+            ctx.strokeStyle = 'rgba(190, 18, 60, 0.3)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i < blocks.length - 1; i++) {
+              ctx.beginPath();
+              ctx.moveTo(blocks[i].x + blockWidth / 2, blocks[i].y);
+              ctx.lineTo(blocks[i + 1].x + blockWidth / 2, blocks[i + 1].y + blockHeight);
+              ctx.stroke();
+            }
+          }
+          
+          blocks.forEach((block) => {
+            ctx.save();
+            ctx.translate(block.x + blockWidth / 2, block.y + blockHeight / 2);
+            ctx.rotate(block.rotation);
+            ctx.fillStyle = block.color;
+            ctx.fillRect(-blockWidth / 2, -blockHeight / 2, blockWidth, blockHeight);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx.strokeRect(-blockWidth / 2, -blockHeight / 2, blockWidth, blockHeight);
+            if (block.label) {
+              ctx.font = '10px JetBrains Mono';
+              ctx.fillStyle = 'white';
+              ctx.textAlign = 'center';
+              ctx.fillText(block.label, 0, 4);
+            }
+            ctx.restore();
+          });
+          
+          if (!prefersReducedMotion) requestAnimationFrame(draw);
+        }
+        
+        if (prefersReducedMotion) { initBlocks(); draw(); }
+        else draw();
+        
+        document.getElementById('triggerCollapse').addEventListener('click', () => {
+          collapsed = true;
+          collapseProgress = 0;
+        });
+        
+        document.getElementById('resetCollapse').addEventListener('click', () => {
+          collapsed = false;
+          collapseProgress = 0;
+          initBlocks();
+        });
+      })();
+
+      // ============================================
+      // LEGO: Honeycomb Hexagonal Cells
+      // ============================================
+      (function() {
+        const canvas = document.getElementById('legoCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        
+        let width = 0, height = 0;
+        const hexSize = 32;
+        
+        function resize() {
+          const dims = resizeCanvas(canvas, ctx);
+          width = dims.width;
+          height = dims.height;
+        }
+        
+        window.addEventListener('resize', resize);
+        resize();
+        
+        function drawHex(x, y, size, label, highlight) {
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) {
+            const angle = (Math.PI / 3) * i - Math.PI / 6;
+            const hx = x + size * Math.cos(angle);
+            const hy = y + size * Math.sin(angle);
+            if (i === 0) ctx.moveTo(hx, hy);
+            else ctx.lineTo(hx, hy);
+          }
+          ctx.closePath();
+          
+          ctx.fillStyle = highlight ? 'rgba(212, 163, 115, 0.3)' : 'rgba(212, 163, 115, 0.1)';
+          ctx.fill();
+          ctx.strokeStyle = highlight ? accentColor : 'rgba(212, 163, 115, 0.4)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          
+          if (highlight) {
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = 'rgba(212, 163, 115, 0.5)';
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+          }
+          
+          if (label) {
+            ctx.font = '9px JetBrains Mono';
+            ctx.fillStyle = highlight ? accentColor : 'rgba(212, 163, 115, 0.8)';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, x, y + 3);
+          }
+        }
+        
+        function draw() {
+          ctx.clearRect(0, 0, width, height);
+          
+          const centerX = width / 2;
+          const centerY = height / 2;
+          const hSpacing = hexSize * 1.75;
+          const vSpacing = hexSize * 1.5;
+          
+          // Honeycomb pattern - 7 hexagons
+          const hexes = [
+            { x: centerX, y: centerY, label: 'KERNEL', highlight: true },
+            { x: centerX - hSpacing, y: centerY - vSpacing * 0.5, label: 'DB' },
+            { x: centerX + hSpacing, y: centerY - vSpacing * 0.5, label: 'API' },
+            { x: centerX - hSpacing, y: centerY + vSpacing * 0.5, label: 'UI' },
+            { x: centerX + hSpacing, y: centerY + vSpacing * 0.5, label: 'FIN' },
+            { x: centerX, y: centerY - vSpacing, label: 'AUTH' },
+            { x: centerX, y: centerY + vSpacing, label: 'LOG' },
+          ];
+          
+          // Thin connection lines (loose coupling)
+          ctx.strokeStyle = 'rgba(212, 163, 115, 0.15)';
+          ctx.lineWidth = 1;
+          hexes.forEach((hex, i) => {
+            if (i > 0) {
+              ctx.beginPath();
+              ctx.moveTo(hexes[0].x, hexes[0].y);
+              ctx.lineTo(hex.x, hex.y);
+              ctx.stroke();
+            }
+          });
+          
+          // Draw hexagons
+          hexes.forEach((hex) => {
+            drawHex(hex.x, hex.y, hexSize, hex.label, hex.highlight);
+          });
+        }
+        
+        draw();
+      })();
+
+      // ============================================
+      // COCKPIT: Pulsing Central Hub
+      // ============================================
+      (function() {
+        const canvas = document.getElementById('cockpitCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        
+        let width = 0, height = 0;
+        let time = 0;
+        
+        const partners = [
+          { name: 'SAP', angle: 0 },
+          { name: 'Oracle', angle: Math.PI * 0.4 },
+          { name: 'Snowflake', angle: Math.PI * 0.8 },
+          { name: 'Databricks', angle: Math.PI * 1.2 },
+          { name: 'Your ERP', angle: Math.PI * 1.6 },
+        ];
+        
+        function resize() {
+          const dims = resizeCanvas(canvas, ctx);
+          width = dims.width;
+          height = dims.height;
+        }
+        
+        window.addEventListener('resize', resize);
+        resize();
+        
+        function drawStatic() {
+          ctx.clearRect(0, 0, width, height);
+          const centerX = width / 2;
+          const centerY = height / 2;
+          const radius = Math.min(width, height) * 0.35;
+          
+          partners.forEach((partner) => {
+            const x = centerX + Math.cos(partner.angle) * radius;
+            const y = centerY + Math.sin(partner.angle) * radius;
+            
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(x, y);
+            ctx.strokeStyle = 'rgba(100, 116, 139, 0.3)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.arc(x, y, 30, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(100, 116, 139, 0.2)';
+            ctx.fill();
+            ctx.strokeStyle = logicColor;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.font = '11px JetBrains Mono';
+            ctx.fillStyle = logicColor;
+            ctx.textAlign = 'center';
+            ctx.fillText(partner.name, x, y + 4);
+          });
+          
+          ctx.beginPath();
+          ctx.arc(centerX, centerY, 50, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(212, 163, 115, 0.2)';
+          ctx.fill();
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          
+          ctx.font = 'bold 12px JetBrains Mono';
+          ctx.fillStyle = accentColor;
+          ctx.textAlign = 'center';
+          ctx.fillText('AI-BOS', centerX, centerY - 5);
+          ctx.font = '10px JetBrains Mono';
+          ctx.fillText('NEXUS', centerX, centerY + 10);
+        }
+        
+        function draw() {
+          ctx.clearRect(0, 0, width, height);
+          time += 0.02;
+          
+          const centerX = width / 2;
+          const centerY = height / 2;
+          const radius = Math.min(width, height) * 0.35;
+          
+          // Pulsing effect for center
+          const pulse = 1 + Math.sin(time * 2) * 0.05;
+          
+          partners.forEach((partner) => {
+            const x = centerX + Math.cos(partner.angle + time * 0.1) * radius;
+            const y = centerY + Math.sin(partner.angle + time * 0.1) * radius;
+            
+            // Data flow animation
+            const flowProgress = (time * 0.5 + partner.angle) % 1;
+            const flowX = centerX + (x - centerX) * flowProgress;
+            const flowY = centerY + (y - centerY) * flowProgress;
+            
+            ctx.beginPath();
+            ctx.arc(flowX, flowY, 3, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(212, 163, 115, 0.6)';
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.lineTo(x, y);
+            ctx.strokeStyle = 'rgba(100, 116, 139, 0.3)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.arc(x, y, 30, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(100, 116, 139, 0.2)';
+            ctx.fill();
+            ctx.strokeStyle = logicColor;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.font = '11px JetBrains Mono';
+            ctx.fillStyle = logicColor;
+            ctx.textAlign = 'center';
+            ctx.fillText(partner.name, x, y + 4);
+          });
+          
+          // Pulsing center
+          ctx.beginPath();
+          ctx.arc(centerX, centerY, 50 * pulse, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(212, 163, 115, 0.2)';
+          ctx.fill();
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.shadowBlur = 25 + Math.sin(time * 2) * 10;
+          ctx.shadowColor = 'rgba(212, 163, 115, 0.5)';
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          
+          ctx.font = 'bold 12px JetBrains Mono';
+          ctx.fillStyle = accentColor;
+          ctx.textAlign = 'center';
+          ctx.fillText('AI-BOS', centerX, centerY - 5);
+          ctx.font = '10px JetBrains Mono';
+          ctx.fillText('NEXUS', centerX, centerY + 10);
+          
+          requestAnimationFrame(draw);
+        }
+        
+        if (prefersReducedMotion) drawStatic();
+        else draw();
+      })();
+
+      // ============================================
+      // ORCHESTRAS: Labeled Organic Flow
+      // ============================================
+      (function() {
+        const canvas = document.getElementById('flowCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        
+        let width = 0, height = 0;
+        let time = 0;
+        
+        const orchestras = [
+          { name: 'Finance', icon: '💰', featured: true },
+          { name: 'Compliance', icon: '🛡️', featured: true },
+          { name: 'Observability', icon: '📊', featured: true },
+          { name: 'UX/UI', icon: '🎨', featured: true },
+          { name: 'Backend', icon: '⚙️' },
+          { name: 'BFF/API', icon: '🔌' },
+          { name: 'DB', icon: '🗄️' },
+          { name: 'DevEx', icon: '🛠️' },
+        ];
+        
+        function initOrchestras() {
+          orchestras.forEach((orch, i) => {
+            const angle = (Math.PI * 2 / orchestras.length) * i;
+            const radius = 150 + Math.random() * 50;
+            orch.baseX = width / 2 + Math.cos(angle) * radius;
+            orch.baseY = height / 2 + Math.sin(angle) * radius;
+            orch.x = orch.baseX;
+            orch.y = orch.baseY;
+            orch.phase = Math.random() * Math.PI * 2;
+          });
+        }
+        
+        function resize() {
+          const dims = resizeCanvas(canvas, ctx);
+          width = dims.width;
+          height = dims.height;
+          initOrchestras();
+        }
+        
+        window.addEventListener('resize', resize);
+        resize();
+        
+        function drawStatic() {
+          ctx.clearRect(0, 0, width, height);
+          
+          ctx.strokeStyle = 'rgba(212, 163, 115, 0.15)';
+          ctx.lineWidth = 1;
+          orchestras.forEach((orch, i) => {
+            const next = orchestras[(i + 1) % orchestras.length];
+            ctx.beginPath();
+            ctx.moveTo(orch.baseX, orch.baseY);
+            ctx.lineTo(next.baseX, next.baseY);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(orch.baseX, orch.baseY);
+            ctx.lineTo(width / 2, height / 2);
+            ctx.strokeStyle = 'rgba(212, 163, 115, 0.1)';
+            ctx.stroke();
+          });
+          
+          orchestras.forEach((orch) => {
+            const nodeSize = orch.featured ? 45 : 35;
+            ctx.beginPath();
+            ctx.arc(orch.baseX, orch.baseY, nodeSize, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(22, 22, 24, 0.9)';
+            ctx.fill();
+            ctx.strokeStyle = orch.featured ? accentColor : 'rgba(212, 163, 115, 0.5)';
+            ctx.lineWidth = orch.featured ? 2.5 : 1.5;
+            ctx.stroke();
+            
+            ctx.font = orch.featured ? '28px Arial' : '22px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(orch.icon, orch.baseX, orch.baseY - 2);
+            
+            ctx.font = orch.featured ? 'bold 10px JetBrains Mono' : '8px JetBrains Mono';
+            ctx.fillStyle = orch.featured ? accentColor : 'rgba(212, 163, 115, 0.7)';
+            ctx.fillText(orch.name, orch.baseX, orch.baseY + (orch.featured ? 25 : 20));
+          });
+          
+          ctx.beginPath();
+          ctx.arc(width / 2, height / 2, 35, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(212, 163, 115, 0.2)';
+          ctx.fill();
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          
+          ctx.font = 'bold 11px JetBrains Mono';
+          ctx.fillStyle = accentColor;
+          ctx.textAlign = 'center';
+          ctx.fillText('KERNEL', width / 2, height / 2 + 4);
+        }
+        
+        function draw() {
+          ctx.clearRect(0, 0, width, height);
+          time += 0.01;
+          
+          orchestras.forEach((orch) => {
+            orch.x = orch.baseX + Math.sin(time + orch.phase) * 15;
+            orch.y = orch.baseY + Math.cos(time * 0.7 + orch.phase) * 10;
+          });
+          
+          // Flowing curves
+          ctx.strokeStyle = 'rgba(212, 163, 115, 0.15)';
+          ctx.lineWidth = 1;
+          orchestras.forEach((orch, i) => {
+            const next = orchestras[(i + 1) % orchestras.length];
+            ctx.beginPath();
+            ctx.moveTo(orch.x, orch.y);
+            const midX = (orch.x + next.x) / 2 + Math.sin(time + i) * 20;
+            const midY = (orch.y + next.y) / 2 + Math.cos(time + i) * 20;
+            ctx.quadraticCurveTo(midX, midY, next.x, next.y);
+            ctx.stroke();
+          });
+          
+          orchestras.forEach((orch) => {
+            ctx.beginPath();
+            ctx.moveTo(orch.x, orch.y);
+            ctx.lineTo(width / 2, height / 2);
+            ctx.strokeStyle = 'rgba(212, 163, 115, 0.1)';
+            ctx.stroke();
+          });
+          
+          // Draw orchestra nodes
+          orchestras.forEach((orch) => {
+            const nodeSize = orch.featured ? 45 : 35;
+            ctx.beginPath();
+            ctx.arc(orch.x, orch.y, nodeSize, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(22, 22, 24, 0.9)';
+            ctx.fill();
+            ctx.strokeStyle = orch.featured ? accentColor : 'rgba(212, 163, 115, 0.5)';
+            ctx.lineWidth = orch.featured ? 2.5 : 1.5;
+            ctx.stroke();
+            
+            if (orch.featured) {
+              ctx.shadowBlur = 10;
+              ctx.shadowColor = 'rgba(212, 163, 115, 0.3)';
+              ctx.stroke();
+              ctx.shadowBlur = 0;
+            }
+            
+            ctx.font = orch.featured ? '28px Arial' : '22px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(orch.icon, orch.x, orch.y - 2);
+            
+            ctx.font = orch.featured ? 'bold 10px JetBrains Mono' : '8px JetBrains Mono';
+            ctx.fillStyle = orch.featured ? accentColor : 'rgba(212, 163, 115, 0.7)';
+            ctx.fillText(orch.name, orch.x, orch.y + (orch.featured ? 25 : 20));
+          });
+          
+          // Center kernel
+          ctx.beginPath();
+          ctx.arc(width / 2, height / 2, 35, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(212, 163, 115, 0.2)';
+          ctx.fill();
+          ctx.strokeStyle = accentColor;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.shadowBlur = 20;
+          ctx.shadowColor = 'rgba(212, 163, 115, 0.5)';
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          
+          ctx.font = 'bold 11px JetBrains Mono';
+          ctx.fillStyle = accentColor;
+          ctx.textAlign = 'center';
+          ctx.fillText('KERNEL', width / 2, height / 2 + 4);
+          
+          requestAnimationFrame(draw);
+        }
+        
+        if (prefersReducedMotion) drawStatic();
+        else draw();
+      })();
+
+      // ============================================
+      // GSAP Scroll Animations
+      // ============================================
+      if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined' && !prefersReducedMotion) {
+        gsap.registerPlugin(ScrollTrigger);
+        
+        gsap.utils.toArray('.lynx-story, .architecture-panel, .cockpit-visual, .flow-container, .step-card').forEach((el) => {
+          gsap.from(el, {
+            scrollTrigger: { trigger: el, start: 'top 85%', toggleActions: 'play none none reverse' },
+            opacity: 0,
+            y: 40,
+            duration: 0.8,
+            ease: 'power3.out'
+          });
+        });
+      }
+
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute('href'));
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+    </script>
+  </body>
+</html>

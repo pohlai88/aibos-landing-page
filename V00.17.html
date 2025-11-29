@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIBOS Nexus-lynx | Control Plane for Human Intent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <style>
+        /* ============================================
+           AI-BOS Artifact Layer Color System
+           ============================================ */
+        :root {
+            --canvas: #0A0A0B; /* The Void */
+            --surface: #161618; /* Graphite Glass */
+            --ink: #F2F0E9; /* Bone / Living Light */
+            --accent: #D4A373; /* Amber Ember */
+            --logic: #64748B; /* Slate Steel */
+            --glow: rgba(212, 163, 115, 0.5); /* Sentient Light */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+            background-color: var(--canvas);
+            color: var(--ink);
+            overflow-x: hidden;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        /* Background Noise Texture */
+        .bg-noise {
+            position: fixed;
+            inset: 0;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Photonic Borders */
+        .border-photonic {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid transparent;
+            border-radius: 0.5rem;
+        }
+
+        .border-photonic::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 0.5rem;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(242, 240, 233, 0.2) 0%, rgba(100, 116, 139, 0.1) 50%, transparent 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .border-photonic-amber {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid transparent;
+            border-radius: 0.5rem;
+        }
+
+        .border-photonic-amber::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 0.5rem;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(212, 163, 115, 0.4) 0%, rgba(212, 163, 115, 0.1) 50%, transparent 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* Metallic Text */
+        .text-metallic {
+            background: linear-gradient(180deg, #FFFFFF 0%, #F2F0E9 50%, #9CA3AF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Living String Canvas */
+        #living-string-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.8;
+            transition: opacity 0.5s ease;
+        }
+
+        /* Sections */
+        section {
+            position: relative;
+            z-index: 10;
+            min-height: 100vh;
+            padding: 4rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Hero */
+        #hero {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .hero-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--logic);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: clamp(3rem, 8vw, 7rem);
+            font-weight: 300;
+            line-height: 1.1;
+            letter-spacing: -0.04em;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1.125rem, 2vw, 1.5rem);
+            color: var(--logic);
+            max-width: 800px;
+            margin: 0 auto 3rem;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
+            background: var(--accent);
+            color: var(--canvas);
+            border: none;
+            border-radius: 999px;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px var(--glow);
+        }
+
+        /* Architecture Layers - INTERACTIVE */
+        .layers-container {
+            position: relative;
+            min-height: 600px;
+            margin: 4rem 0;
+        }
+
+        .layer-node {
+            position: absolute;
+            width: 300px;
+            padding: 2rem;
+            background: rgba(22, 22, 24, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(212, 163, 115, 0.3);
+            border-radius: 1rem;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            opacity: 0;
+        }
+
+        .layer-node.aibos-layer {
+            border-color: var(--accent);
+            box-shadow: 0 0 30px var(--glow);
+        }
+
+        .layer-node:hover {
+            transform: translateY(-8px) scale(1.05);
+            border-color: var(--accent);
+            box-shadow: 0 12px 40px var(--glow);
+        }
+
+        .layer-node.active {
+            opacity: 1;
+            z-index: 20;
+        }
+
+        .layer-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--logic);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+        }
+
+        .layer-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Connection Lines */
+        .connection-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .connection-line {
+            stroke: var(--accent);
+            stroke-width: 2;
+            fill: none;
+            stroke-dasharray: 5, 5;
+            opacity: 0.4;
+            filter: drop-shadow(0 0 4px var(--glow));
+        }
+
+        .connection-line.active {
+            opacity: 1;
+            stroke-dasharray: none;
+            stroke-width: 3;
+            animation: pulse-line 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-line {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* Feature Cards - INTERACTIVE */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+
+        @media (max-width: 1024px) {
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .feature-card {
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(212, 163, 115, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .feature-card:hover::before {
+            left: 100%;
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 1rem;
+            font-size: 2rem;
+        }
+
+        .feature-metric {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2rem;
+            color: var(--accent);
+            font-weight: 600;
+            margin-top: 1rem;
+        }
+
+        /* Comparison Table - ANIMATED */
+        .comparison-container {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 1.5rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(242, 240, 233, 0.1);
+        }
+
+        .comparison-table th {
+            font-weight: 600;
+            color: var(--ink);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .comparison-table tr {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+
+        .comparison-table tr.aibos-row {
+            background: rgba(212, 163, 115, 0.1);
+        }
+
+        .score-bar-container {
+            width: 100px;
+            height: 8px;
+            background: rgba(100, 116, 139, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .score-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--glow));
+            border-radius: 4px;
+            width: 0%;
+            transition: width 1s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 0 12px var(--glow);
+        }
+
+        .score-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            color: var(--accent);
+            font-weight: 600;
+            min-width: 50px;
+        }
+
+        /* Score Visualization - LIVING */
+        .score-visualization {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            margin-top: 4rem;
+        }
+
+        .score-donut {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 0 auto;
+        }
+
+        .donut-svg {
+            transform: rotate(-90deg);
+        }
+
+        .donut-bg {
+            fill: none;
+            stroke: rgba(100, 116, 139, 0.2);
+            stroke-width: 20;
+        }
+
+        .donut-progress {
+            fill: none;
+            stroke: var(--accent);
+            stroke-width: 20;
+            stroke-linecap: round;
+            stroke-dasharray: 754;
+            stroke-dashoffset: 754;
+            filter: drop-shadow(0 0 8px var(--glow));
+            transition: stroke-dashoffset 2s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .donut-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .donut-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 4rem;
+            font-weight: 600;
+            color: var(--accent);
+            line-height: 1;
+        }
+
+        .donut-label {
+            font-size: 0.875rem;
+            color: var(--logic);
+            margin-top: 0.5rem;
+        }
+
+        /* Particles for Score */
+        .score-particles {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--glow);
+            opacity: 0;
+        }
+
+        /* Command Stream */
+        .command-stream {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 600px;
+            z-index: 100;
+        }
+
+        .command-input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: rgba(22, 22, 24, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(212, 163, 115, 0.3);
+            border-radius: 0.5rem;
+            color: var(--ink);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.875rem;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .command-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        /* Utilities */
+        .fade-in {
+            opacity: 0;
+        }
+
+        .data-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-noise"></div>
+    <canvas id="living-string-canvas"></canvas>
+
+    <!-- ACT I: HERO -->
+    <section id="hero">
+        <div class="container">
+            <p class="hero-label data-font fade-in">AIBOS NEXUS · CONTROL PLANE</p>
+            <h1 class="text-metallic fade-in">Data Chaos Ends Here.</h1>
+            <p class="hero-subtitle fade-in">
+                AIBOS Nexus is the control plane for human intent — not another data warehouse.
+                You orchestrate meaning and policy while your existing stack keeps the data.
+            </p>
+            <button class="btn-primary fade-in">Start Building Your Control Plane</button>
+        </div>
+    </section>
+
+    <!-- ACT II: ARCHITECTURE LAYERS - INTERACTIVE -->
+    <section id="architecture">
+        <div class="container">
+            <h2 class="text-metallic text-center" style="font-size: clamp(2rem, 5vw, 4rem); margin-bottom: 1rem;">Where You Live</h2>
+            <p class="text-center" style="color: var(--logic); max-width: 600px; margin: 0 auto 4rem;">
+                AIBOS Nexus lives in the Human Intent Layer — above data governance, above storage, above processing.
+            </p>
+            
+            <div class="layers-container">
+                <svg class="connection-svg" id="layer-connections"></svg>
+                
+                <div class="layer-node aibos-layer" id="layer-1" style="top: 10%; left: 10%;">
+                    <div class="layer-label data-font">HUMAN INTENT LAYER</div>
+                    <div class="layer-title">AIBOS Nexus</div>
+                    <div style="color: var(--logic); font-size: 0.875rem;">Control Plane • Intent Engine</div>
+                </div>
+
+                <div class="layer-node" id="layer-2" style="top: 30%; left: 50%; transform: translateX(-50%);">
+                    <div class="layer-label data-font">CONTROL PLANE</div>
+                    <div class="layer-title">AIBOS Kernel</div>
+                    <div style="color: var(--logic); font-size: 0.875rem;">Policies • Contracts • Identity</div>
+                </div>
+
+                <div class="layer-node" id="layer-3" style="top: 50%; left: 20%;">
+                    <div class="layer-label data-font">DATA GOVERNANCE</div>
+                    <div class="layer-title">OpenMetadata / Collibra</div>
+                    <div style="color: var(--logic); font-size: 0.875rem;">Metadata cataloging</div>
+                </div>
+
+                <div class="layer-node" id="layer-4" style="top: 70%; left: 60%;">
+                    <div class="layer-label data-font">DATA PROCESSING</div>
+                    <div class="layer-title">Databricks / Snowflake</div>
+                    <div style="color: var(--logic); font-size: 0.875rem;">Compute, storage, queries</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ACT III: FEATURES - INTERACTIVE CARDS -->
+    <section id="features" style="background: rgba(22, 22, 24, 0.3);">
+        <div class="container">
+            <h2 class="text-metallic text-center" style="font-size: clamp(2rem, 5vw, 4rem); margin-bottom: 1rem;">What You Do</h2>
+            <p class="text-center" style="color: var(--logic); max-width: 600px; margin: 0 auto 2rem;">
+                AIBOS Nexus scores highest in architecture because it occupies a layer nobody else owns.
+            </p>
+
+            <div class="features-grid">
+                <div class="feature-card border-photonic">
+                    <div class="feature-icon">🎛️</div>
+                    <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem;">Control Plane, Not Data Plane</h3>
+                    <p style="color: var(--logic); font-size: 0.875rem; margin-bottom: 1rem;">
+                        You orchestrate meaning and policy. Zero data ownership.
+                    </p>
+                    <div class="feature-metric">93/100</div>
+                </div>
+
+                <div class="feature-card border-photonic">
+                    <div class="feature-icon">🧠</div>
+                    <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem;">Intent Engine</h3>
+                    <p style="color: var(--logic); font-size: 0.875rem; margin-bottom: 1rem;">
+                        Translate business intent into governed AI behavior.
+                    </p>
+                    <div class="feature-metric">10/10</div>
+                </div>
+
+                <div class="feature-card border-photonic">
+                    <div class="feature-icon">📋</div>
+                    <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem;">Contract Enforcer</h3>
+                    <p style="color: var(--logic); font-size: 0.875rem; margin-bottom: 1rem;">
+                        AI generates contracts, policies, UI schemas — not just code.
+                    </p>
+                    <div class="feature-metric">9/10</div>
+                </div>
+
+                <div class="feature-card border-photonic">
+                    <div class="feature-icon">🛡️</div>
+                    <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem;">Governance OS</h3>
+                    <p style="color: var(--logic); font-size: 0.875rem; margin-bottom: 1rem;">
+                        Compliance, policies, audit trails — all automated.
+                    </p>
+                    <div class="feature-metric">9/10</div>
+                </div>
+
+                <div class="feature-card border-photonic">
+                    <div class="feature-icon">🔍</div>
+                    <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem;">Semantic Interpreter</h3>
+                    <p style="color: var(--logic); font-size: 0.875rem; margin-bottom: 1rem;">
+                        Understands meaning across tools, not just queries.
+                    </p>
+                    <div class="feature-metric">9/10</div>
+                </div>
+
+                <div class="feature-card border-photonic">
+                    <div class="feature-icon">🌐</div>
+                    <h3 style="font-size: 1.25rem; margin-bottom: 0.75rem;">Ecosystem Switzerland</h3>
+                    <p style="color: var(--logic); font-size: 0.875rem; margin-bottom: 1rem;">
+                        Works with Snowflake, Databricks, dbt — doesn't compete.
+                    </p>
+                    <div class="feature-metric">10/10</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ACT IV: COMPARISON - ANIMATED -->
+    <section id="comparison">
+        <div class="container">
+            <h2 class="text-metallic text-center" style="font-size: clamp(2rem, 5vw, 4rem); margin-bottom: 1rem;">Why You Win</h2>
+            <p class="text-center" style="color: var(--logic); max-width: 600px; margin: 0 auto 2rem;">
+                AIBOS Nexus scores 93/100 — highest overall vs competitors (51-71/100).
+            </p>
+
+            <div class="comparison-container">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Capability</th>
+                            <th>AIBOS</th>
+                            <th>OpenMetadata</th>
+                            <th>Databricks</th>
+                            <th>Snowflake</th>
+                            <th>SAP/Oracle</th>
+                            <th>ServiceNow</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="aibos-row" data-score="10">
+                            <td>Human-intent governance</td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                        </tr>
+                        <tr data-scores="9,6,5,5,5,6">
+                            <td>Manifest-driven control</td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                        </tr>
+                        <tr data-scores="9,6,6,5,8,8">
+                            <td>Compliance + AI rules</td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                        </tr>
+                        <tr class="aibos-row" data-scores="10,7,3,3,4,6">
+                            <td>Zero data ownership</td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                            <td><div class="score-bar-container"><div class="score-bar"></div></div></td>
+                        </tr>
+                        <tr class="aibos-row" data-scores="93,61,53,51,69,71">
+                            <td><strong>Total Score</strong></td>
+                            <td><div class="score-text">93</div></td>
+                            <td><div class="score-text" style="color: var(--logic);">61</div></td>
+                            <td><div class="score-text" style="color: var(--logic);">53</div></td>
+                            <td><div class="score-text" style="color: var(--logic);">51</div></td>
+                            <td><div class="score-text" style="color: var(--logic);">69</div></td>
+                            <td><div class="score-text" style="color: var(--logic);">71</div></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ACT V: SCORE VISUALIZATION - LIVING -->
+    <section id="score-proof" style="background: rgba(22, 22, 24, 0.3);">
+        <div class="container">
+            <h2 class="text-metallic text-center" style="font-size: clamp(2rem, 5vw, 4rem); margin-bottom: 1rem;">The Numbers</h2>
+            <p class="text-center" style="color: var(--logic); max-width: 600px; margin: 0 auto 2rem;">
+                World-class architecture (9.3/10). Highest overall score vs competitors.
+            </p>
+
+            <div class="score-visualization">
+                <div class="score-donut">
+                    <svg class="donut-svg" width="300" height="300">
+                        <circle class="donut-bg" cx="150" cy="150" r="120"></circle>
+                        <circle class="donut-progress" cx="150" cy="150" r="120" id="donut-progress"></circle>
+                    </svg>
+                    <div class="donut-text">
+                        <div class="donut-number" id="donut-number">0</div>
+                        <div class="donut-label">Out of 100</div>
+                    </div>
+                    <div class="score-particles" id="score-particles"></div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div class="score-item border-photonic" style="padding: 1rem; opacity: 0;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="color: var(--logic);">Human-intent governance</span>
+                            <span class="data-font" style="color: var(--accent); font-weight: 600;">10/10</span>
+                        </div>
+                    </div>
+                    <div class="score-item border-photonic" style="padding: 1rem; opacity: 0;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="color: var(--logic);">Manifest-driven control</span>
+                            <span class="data-font" style="color: var(--accent); font-weight: 600;">9/10</span>
+                        </div>
+                    </div>
+                    <div class="score-item border-photonic" style="padding: 1rem; opacity: 0;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="color: var(--logic);">Compliance + AI rules</span>
+                            <span class="data-font" style="color: var(--accent); font-weight: 600;">9/10</span>
+                        </div>
+                    </div>
+                    <div class="score-item border-photonic" style="padding: 1rem; opacity: 0;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="color: var(--logic);">Zero data ownership</span>
+                            <span class="data-font" style="color: var(--accent); font-weight: 600;">10/10</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ACT VI: CTA -->
+    <section id="cta">
+        <div class="container text-center">
+            <h2 class="text-metallic" style="font-size: clamp(2rem, 5vw, 4rem); margin-bottom: 1rem;">Start Building Your Control Plane</h2>
+            <p style="color: var(--logic); max-width: 600px; margin: 0 auto 2rem;">
+                AIBOS Nexus is not just architecture — it's a new product category.
+                Control Plane for Human Intent. Highest margin, lowest infra cost.
+            </p>
+            <button class="btn-primary">Start Building</button>
+        </div>
+    </section>
+
+    <!-- Command Stream -->
+    <div class="command-stream">
+        <input 
+            type="text" 
+            class="command-input border-photonic-amber" 
+            placeholder="Enter your intent... (Cmd+K)"
+            id="command-input"
+        >
+    </div>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // ============================================
+        // LIVING STRING CANVAS - Physics Based
+        // ============================================
+        const canvas = document.getElementById('living-string-canvas');
+        const ctx = canvas.getContext('2d');
+        let width = window.innerWidth;
+        let height = window.innerHeight;
+        let time = 0;
+        let mouse = { x: -1000, y: -1000 };
+
+        function resizeCanvas() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        function animateString() {
+            ctx.clearRect(0, 0, width, height);
+            time += 0.015;
+
+            ctx.beginPath();
+            const gradient = ctx.createLinearGradient(0, 0, width, 0);
+            gradient.addColorStop(0, 'rgba(212, 163, 115, 0)');
+            gradient.addColorStop(0.5, 'rgba(212, 163, 115, 0.6)');
+            gradient.addColorStop(1, 'rgba(212, 163, 115, 0)');
+
+            ctx.strokeStyle = gradient;
+            ctx.lineWidth = 2;
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = 'rgba(212, 163, 115, 0.5)';
+
+            for (let x = 0; x < width; x += 5) {
+                let y = height / 2 + Math.sin(x * 0.005 + time) * 40;
+                
+                const dist = Math.abs(x - mouse.x);
+                const range = 300;
+                if (dist < range) {
+                    const force = (range - dist) / range;
+                    y += (mouse.y - y) * force * 0.4;
+                }
+
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // MCP Nodes
+            const nodePositions = [0.2, 0.35, 0.5, 0.65, 0.8];
+            nodePositions.forEach(pos => {
+                const nx = width * pos;
+                let ny = height / 2 + Math.sin(nx * 0.005 + time) * 40;
+                
+                const dist = Math.abs(nx - mouse.x);
+                if (dist < 300) {
+                    const force = (300 - dist) / 300;
+                    ny += (mouse.y - ny) * force * 0.4;
+                }
+
+                ctx.beginPath();
+                ctx.arc(nx, ny, 4, 0, Math.PI * 2);
+                ctx.fillStyle = '#D4A373';
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#D4A373';
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            });
+
+            requestAnimationFrame(animateString);
+        }
+        animateString();
+
+        // Fade out string on scroll
+        gsap.to(canvas, {
+            opacity: 0,
+            scrollTrigger: {
+                trigger: '#architecture',
+                start: 'top center',
+                end: 'center center',
+                scrub: true
+            }
+        });
+
+        // ============================================
+        // ARCHITECTURE LAYERS - Interactive
+        // ============================================
+        const layers = document.querySelectorAll('.layer-node');
+        const svg = document.getElementById('layer-connections');
+
+        layers.forEach((layer, index) => {
+            gsap.fromTo(layer, 
+                { opacity: 0, y: 50 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 1,
+                    delay: index * 0.2,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: '#architecture',
+                        start: 'top 80%'
+                    }
+                }
+            );
+
+            layer.addEventListener('click', () => {
+                layers.forEach(l => l.classList.remove('active'));
+                layer.classList.add('active');
+            });
+        });
+
+        // Draw connections
+        function drawConnections() {
+            svg.innerHTML = '';
+            const connections = [
+                { from: layers[0], to: layers[1] },
+                { from: layers[1], to: layers[2] },
+                { from: layers[1], to: layers[3] }
+            ];
+
+            connections.forEach((conn, i) => {
+                const fromRect = conn.from.getBoundingClientRect();
+                const toRect = conn.to.getBoundingClientRect();
+                const containerRect = document.querySelector('.layers-container').getBoundingClientRect();
+
+                const x1 = fromRect.left + fromRect.width / 2 - containerRect.left;
+                const y1 = fromRect.top + fromRect.height / 2 - containerRect.top;
+                const x2 = toRect.left + toRect.width / 2 - containerRect.left;
+                const y2 = toRect.top + toRect.height / 2 - containerRect.top;
+
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                const midY = (y1 + y2) / 2;
+                path.setAttribute('d', `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`);
+                path.classList.add('connection-line');
+                svg.appendChild(path);
+
+                gsap.fromTo(path,
+                    { opacity: 0 },
+                    {
+                        opacity: 0.4,
+                        duration: 1,
+                        delay: i * 0.3,
+                        scrollTrigger: {
+                            trigger: '#architecture',
+                            start: 'top 80%'
+                        }
+                    }
+                );
+            });
+        }
+
+        setTimeout(drawConnections, 500);
+        window.addEventListener('resize', drawConnections);
+
+        // ============================================
+        // FEATURE CARDS - Animated Reveal
+        // ============================================
+        const featureCards = document.querySelectorAll('.feature-card');
+        featureCards.forEach((card, index) => {
+            gsap.fromTo(card,
+                { opacity: 0, y: 30 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.8,
+                    delay: index * 0.1,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: card,
+                        start: 'top 85%'
+                    }
+                }
+            );
+        });
+
+        // ============================================
+        // COMPARISON TABLE - Animated Bars
+        // ============================================
+        const comparisonRows = document.querySelectorAll('.comparison-table tbody tr');
+        const scores = {
+            'Human-intent governance': [10, 5, 4, 4, 6, 7],
+            'Manifest-driven control': [9, 6, 5, 5, 5, 6],
+            'Compliance + AI rules': [9, 6, 6, 5, 8, 8],
+            'Zero data ownership': [10, 7, 3, 3, 4, 6]
+        };
+
+        comparisonRows.forEach((row, rowIndex) => {
+            gsap.fromTo(row,
+                { opacity: 0, x: -30 },
+                {
+                    opacity: 1,
+                    x: 0,
+                    duration: 0.6,
+                    delay: rowIndex * 0.1,
+                    ease: 'power2.out',
+                    scrollTrigger: {
+                        trigger: row,
+                        start: 'top 85%'
+                    },
+                    onComplete: () => {
+                        const bars = row.querySelectorAll('.score-bar');
+                        const rowText = row.querySelector('td').textContent.trim();
+                        const rowScores = scores[rowText] || [0, 0, 0, 0, 0, 0];
+                        
+                        bars.forEach((bar, barIndex) => {
+                            const score = rowScores[barIndex] || 0;
+                            gsap.to(bar, {
+                                width: `${score * 10}%`,
+                                duration: 1,
+                                delay: barIndex * 0.1,
+                                ease: 'power2.out'
+                            });
+                        });
+                    }
+                }
+            );
+        });
+
+        // ============================================
+        // SCORE VISUALIZATION - Living Donut
+        // ============================================
+        const donutProgress = document.getElementById('donut-progress');
+        const donutNumber = document.getElementById('donut-number');
+        const circumference = 2 * Math.PI * 120;
+        const targetScore = 93;
+        const offset = circumference - (targetScore / 100) * circumference;
+
+        ScrollTrigger.create({
+            trigger: '#score-proof',
+            start: 'top 70%',
+            onEnter: () => {
+                gsap.to(donutProgress, {
+                    strokeDashoffset: offset,
+                    duration: 2,
+                    ease: 'power2.out'
+                });
+
+                gsap.to({ value: 0 }, {
+                    value: targetScore,
+                    duration: 2,
+                    ease: 'power2.out',
+                    onUpdate: function() {
+                        donutNumber.textContent = Math.round(this.targets()[0].value);
+                    }
+                });
+
+                // Create particles
+                const particlesContainer = document.getElementById('score-particles');
+                for (let i = 0; i < 20; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    const angle = (Math.PI * 2 * i) / 20;
+                    const radius = 120;
+                    const x = 150 + Math.cos(angle) * radius;
+                    const y = 150 + Math.sin(angle) * radius;
+                    particle.style.left = x + 'px';
+                    particle.style.top = y + 'px';
+                    particlesContainer.appendChild(particle);
+
+                    gsap.to(particle, {
+                        opacity: 1,
+                        scale: 1.5,
+                        duration: 0.5,
+                        delay: i * 0.05,
+                        yoyo: true,
+                        repeat: 1
+                    });
+                }
+            }
+        });
+
+        // Score items fade in
+        const scoreItems = document.querySelectorAll('.score-item');
+        scoreItems.forEach((item, index) => {
+            gsap.to(item, {
+                opacity: 1,
+                duration: 0.6,
+                delay: index * 0.1,
+                scrollTrigger: {
+                    trigger: item,
+                    start: 'top 85%'
+                }
+            });
+        });
+
+        // ============================================
+        // HERO FADE IN
+        // ============================================
+        gsap.utils.toArray('.fade-in').forEach((el, index) => {
+            gsap.fromTo(el,
+                { opacity: 0, y: 20 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 1,
+                    delay: index * 0.2,
+                    ease: 'power3.out'
+                }
+            );
+        });
+
+        // ============================================
+        // COMMAND INPUT
+        // ============================================
+        const commandInput = document.getElementById('command-input');
+        document.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+                e.preventDefault();
+                commandInput.focus();
+            }
+        });
+    </script>
+</body>
+</html>
+

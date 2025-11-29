@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI-BOS Landing Page | Voting Evaluation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --canvas: #07090c;
+      --surface: #0f1216;
+      --surface-2: #161a1f;
+      --ink: #f4f2ed;
+      --ink-muted: #b0b8be;
+      --accent: #d49a6a;
+      --accent-bright: #e8b078;
+      --accent-dim: rgba(212, 154, 106, 0.15);
+      --glow: rgba(212, 154, 106, 0.35);
+      --success: #5c9a7a;
+      --danger: #c45c5c;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      background: var(--canvas);
+      color: var(--ink);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .mono { font-family: "DM Mono", monospace; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(7, 9, 12, 0.95);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(212, 154, 106, 0.1);
+      padding: 1.25rem 2rem;
+    }
+
+    header .container {
+      max-width: 1600px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo svg { width: 36px; height: 36px; }
+
+    .logo-text {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .header-info {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-icon {
+      padding: 0.5rem 0.75rem;
+      background: var(--surface-2);
+      border: 1px solid rgba(176, 184, 190, 0.15);
+      border-radius: 0.375rem;
+      color: var(--ink-muted);
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+
+    .btn-icon:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .voter-input {
+      padding: 0.5rem 0.75rem;
+      background: var(--surface-2);
+      border: 1px solid rgba(176, 184, 190, 0.15);
+      border-radius: 0.375rem;
+      color: var(--ink);
+      font-size: 0.75rem;
+      width: 120px;
+    }
+
+    .voter-input::placeholder { color: var(--ink-muted); }
+    .voter-input:focus { outline: none; border-color: var(--accent); }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-label {
+      font-size: 0.6875rem;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+
+    /* Main */
+    main {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .intro {
+      text-align: center;
+      margin-bottom: 3rem;
+      padding: 2rem;
+      background: var(--surface);
+      border-radius: 1rem;
+      border: 1px solid rgba(212, 154, 106, 0.1);
+    }
+
+    .intro h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(180deg, #ffffff 0%, var(--ink) 40%, #a0a8ad 85%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .intro p {
+      color: var(--ink-muted);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .scale-legend {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .scale-legend span {
+      padding: 0.375rem 0.75rem;
+      border-radius: 2rem;
+      font-size: 0.75rem;
+      background: var(--surface-2);
+      border: 1px solid rgba(176, 184, 190, 0.1);
+    }
+
+    .scale-legend .low { color: var(--danger); border-color: rgba(196, 92, 92, 0.3); }
+    .scale-legend .mid { color: var(--ink-muted); }
+    .scale-legend .high { color: var(--success); border-color: rgba(92, 154, 122, 0.3); }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 480px) {
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border-radius: 1rem;
+      border: 1px solid rgba(176, 184, 190, 0.08);
+      overflow: hidden;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .card:hover {
+      border-color: rgba(212, 154, 106, 0.3);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .card.voted {
+      border-color: var(--accent);
+    }
+
+    .card.winner {
+      border-color: var(--success);
+      box-shadow: 0 0 30px rgba(92, 154, 122, 0.2);
+    }
+
+    .card-preview {
+      width: 100%;
+      height: 220px;
+      background: var(--canvas);
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .card-preview iframe {
+      width: 200%;
+      height: 200%;
+      transform: scale(0.5);
+      transform-origin: top left;
+      border: none;
+      pointer-events: none;
+    }
+
+    .card-preview-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 60%, rgba(7, 9, 12, 0.9));
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 1rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .card:hover .card-preview-overlay { opacity: 1; }
+
+    .preview-btn {
+      padding: 0.5rem 1rem;
+      background: var(--accent);
+      color: var(--canvas);
+      border: none;
+      border-radius: 0.25rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .card-body {
+      padding: 1.25rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .card-badge {
+      font-size: 0.625rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 2rem;
+      background: var(--accent-dim);
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .card-badge.winner-badge {
+      background: rgba(92, 154, 122, 0.15);
+      color: var(--success);
+    }
+
+    /* Voting Scale */
+    .voting-scale {
+      display: flex;
+      gap: 0.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .vote-btn {
+      flex: 1;
+      padding: 0.625rem 0;
+      background: var(--surface-2);
+      border: 1px solid rgba(176, 184, 190, 0.1);
+      border-radius: 0.375rem;
+      color: var(--ink-muted);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .vote-btn:hover {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .vote-btn.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--canvas);
+    }
+
+    .vote-btn.low:hover { background: rgba(196, 92, 92, 0.15); border-color: var(--danger); color: var(--danger); }
+    .vote-btn.low.selected { background: var(--danger); border-color: var(--danger); color: var(--ink); }
+
+    .vote-btn.high:hover { background: rgba(92, 154, 122, 0.15); border-color: var(--success); color: var(--success); }
+    .vote-btn.high.selected { background: var(--success); border-color: var(--success); color: var(--ink); }
+
+    .card-score {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 0.75rem;
+      border-top: 1px solid rgba(176, 184, 190, 0.08);
+    }
+
+    .score-label {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .score-value {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* Results Panel */
+    .results-panel {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 18, 22, 0.98);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(212, 154, 106, 0.2);
+      padding: 1.25rem 2rem;
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+      z-index: 200;
+    }
+
+    .results-panel.show { transform: translateY(0); }
+
+    .results-container {
+      max-width: 1600px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .results-info h3 {
+      font-size: 1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .results-info p {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+    }
+
+    .winner-name {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .results-actions {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.375rem;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--canvas);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-bright);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px var(--glow);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid rgba(212, 154, 106, 0.3);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 9, 12, 0.9);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .modal-overlay.show { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 1400px;
+      height: 90vh;
+      background: var(--surface);
+      border-radius: 1rem;
+      border: 1px solid rgba(212, 154, 106, 0.2);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid rgba(176, 184, 190, 0.1);
+    }
+
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      background: var(--surface-2);
+      border: 1px solid rgba(176, 184, 190, 0.1);
+      border-radius: 0.5rem;
+      color: var(--ink-muted);
+      font-size: 1.25rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: var(--ink);
+    }
+
+    .modal-body {
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .modal-body iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="logo">
+        <svg viewBox="0 0 100 100" fill="none">
+          <ellipse cx="50" cy="55" rx="26" ry="20" stroke="var(--accent)" stroke-width="2" fill="none"/>
+          <circle cx="50" cy="32" r="15" stroke="var(--accent)" stroke-width="2" fill="none"/>
+          <path d="M37 20 L33 6 L43 17 M63 20 L67 6 L57 17" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" fill="none"/>
+          <circle cx="44" cy="30" r="3" fill="var(--accent)"/>
+          <circle cx="56" cy="30" r="3" fill="var(--accent)"/>
+        </svg>
+        <span class="logo-text mono">AI-BOS Voting</span>
+      </div>
+      <div class="header-info">
+        <input type="text" class="voter-input mono" id="voterName" placeholder="Your Name" maxlength="20">
+        <div class="stat">
+          <div class="stat-value mono" id="totalVersions">0</div>
+          <div class="stat-label">Versions</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value mono" id="votedCount">0</div>
+          <div class="stat-label">Voted</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value mono" id="highestScore">-</div>
+          <div class="stat-label">Highest</div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn-icon mono" onclick="exportJSON()" title="Export as JSON">📄 JSON</button>
+          <button type="button" class="btn-icon mono" onclick="exportCSV()" title="Export as CSV">📊 CSV</button>
+          <button type="button" class="btn-icon mono" onclick="copyResults()" title="Copy Summary">📋 Copy</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1>🗳️ Landing Page Voting Evaluation</h1>
+      <p>Rate each landing page version from <strong>0 (Unlikely)</strong> to <strong>10 (Definitely)</strong>. The highest scored version will be deployed as the final production page.</p>
+      <div class="scale-legend mono">
+        <span class="low">0-3 Unlikely</span>
+        <span class="mid">4-6 Maybe</span>
+        <span class="high">7-10 Likely</span>
+      </div>
+    </div>
+
+    <div class="cards-grid" id="cardsGrid">
+      <!-- Cards will be generated by JavaScript -->
+    </div>
+  </main>
+
+  <!-- Results Panel -->
+  <div class="results-panel" id="resultsPanel">
+    <div class="results-container">
+      <div class="results-info">
+        <h3>🏆 Voting Complete!</h3>
+        <p>Winner: <span class="winner-name" id="winnerName">-</span> with score <span class="winner-name" id="winnerScore">-</span>/10</p>
+      </div>
+      <div class="results-actions">
+        <button type="button" class="btn btn-secondary" onclick="resetVotes()">Reset All Votes</button>
+        <button type="button" class="btn btn-primary" onclick="deployWinner()">🚀 Deploy Winner to Vercel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div class="modal-overlay" id="previewModal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title mono" id="modalTitle">Preview</span>
+        <button type="button" class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <iframe id="modalIframe" src=""></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // All landing page versions to vote on
+    // Landing page versions (duplicates removed)
+    const versions = [
+      { id: 'v0', file: 'v0.html', name: 'V0 - Original' },
+      { id: 'v1', file: 'v1.html', name: 'V1' },
+      { id: 'v4', file: 'v4.html', name: 'V4' },
+      { id: 'v5', file: 'v5.html', name: 'V5' },
+      { id: 'v6', file: 'v6.html', name: 'V6 - Lean' },
+      { id: 'v7', file: 'v7.html', name: 'V7 - Surgical' },
+      { id: 'V00.01', file: 'V00.01.html', name: 'V00.01' },
+      { id: 'V00.02', file: 'V00.02.html', name: 'V00.02' },
+      { id: 'V00.03', file: 'V00.03.html', name: 'V00.03' },
+      { id: 'V00.04', file: 'V00.04.html', name: 'V00.04' },
+      { id: 'V00.05', file: 'V00.05.html', name: 'V00.05' },
+      { id: 'V00.06', file: 'V00.06.html', name: 'V00.06' },
+      { id: 'V00.07', file: 'V00.07.html', name: 'V00.07' },
+      { id: 'V00.08', file: 'V00.08.html', name: 'V00.08' },
+      { id: 'V00.11', file: 'V00.11.html', name: 'V00.11' },
+      { id: 'V00.14', file: 'V00.14.html', name: 'V00.14' },
+      { id: 'V00.15', file: 'V00.15.html', name: 'V00.15' },
+      { id: 'V00.16', file: 'V00.16.html', name: 'V00.16' },
+      { id: 'V00.17', file: 'V00.17.html', name: 'V00.17' },
+      { id: 'V00.18', file: 'V00.18.html', name: 'V00.18' },
+      { id: 'V00.19', file: 'V00.19.html', name: 'V00.19 - Latest' }
+    ];
+
+    // Load votes from localStorage
+    let votes = JSON.parse(localStorage.getItem('aibos-votes') || '{}');
+    let voteHistory = JSON.parse(localStorage.getItem('aibos-vote-history') || '[]');
+
+    // Get voter name
+    function getVoterName() {
+      return document.getElementById('voterName')?.value || 'Anonymous';
+    }
+
+    // Save voter name
+    document.getElementById('voterName')?.addEventListener('change', (e) => {
+      localStorage.setItem('aibos-voter-name', e.target.value);
+    });
+
+    // Export as JSON
+    function exportJSON() {
+      const data = {
+        voter: getVoterName(),
+        timestamp: new Date().toISOString(),
+        votes: votes,
+        winner: getWinner(),
+        history: voteHistory
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `aibos-votes-${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Export as CSV
+    function exportCSV() {
+      const rows = [['Version', 'File', 'Score', 'Voter', 'Timestamp']];
+      versions.forEach(v => {
+        if (votes[v.id] !== undefined) {
+          rows.push([v.name, v.file, votes[v.id], getVoterName(), new Date().toISOString()]);
+        }
+      });
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `aibos-votes-${Date.now()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Copy results to clipboard
+    function copyResults() {
+      const winner = getWinner();
+      const votedVersions = versions.filter(v => votes[v.id] !== undefined)
+        .sort((a, b) => votes[b.id] - votes[a.id]);
+      
+      let text = `🗳️ AI-BOS Landing Page Voting Results\n`;
+      text += `📅 ${new Date().toLocaleString()}\n`;
+      text += `👤 Voter: ${getVoterName()}\n\n`;
+      text += `📊 RANKINGS:\n`;
+      votedVersions.forEach((v, i) => {
+        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '  ';
+        text += `${medal} ${v.name}: ${votes[v.id]}/10\n`;
+      });
+      if (winner) {
+        text += `\n🏆 WINNER: ${winner.name} (${winner.score}/10)\n`;
+        text += `📁 File: ${winner.file}`;
+      }
+      
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Results copied to clipboard!');
+      });
+    }
+
+    // Initialize
+    function init() {
+      // Restore voter name
+      const savedName = localStorage.getItem('aibos-voter-name');
+      if (savedName) document.getElementById('voterName').value = savedName;
+      document.getElementById('totalVersions').textContent = versions.length;
+      renderCards();
+      updateStats();
+    }
+
+    // Render all cards
+    function renderCards() {
+      const grid = document.getElementById('cardsGrid');
+      grid.innerHTML = versions.map(v => createCard(v)).join('');
+    }
+
+    // Create a single card
+    function createCard(version) {
+      const vote = votes[version.id];
+      const isVoted = vote !== undefined;
+      const isWinner = getWinner()?.id === version.id;
+
+      return `
+        <div class="card ${isVoted ? 'voted' : ''} ${isWinner ? 'winner' : ''}" data-id="${version.id}">
+          <div class="card-preview" onclick="openPreview('${version.file}', '${version.name}')">
+            <iframe src="${version.file}" loading="lazy"></iframe>
+            <div class="card-preview-overlay">
+              <button type="button" class="preview-btn">👁️ Full Preview</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="card-header">
+              <span class="card-title mono">${version.name}</span>
+              ${isWinner ? '<span class="card-badge winner-badge mono">🏆 Leader</span>' : ''}
+              ${isVoted && !isWinner ? '<span class="card-badge mono">Voted</span>' : ''}
+            </div>
+            <div class="voting-scale">
+              ${[0,1,2,3,4,5,6,7,8,9,10].map(n => `
+                <button type="button" 
+                  class="vote-btn ${n <= 3 ? 'low' : n >= 8 ? 'high' : ''} ${vote === n ? 'selected' : ''}" 
+                  onclick="castVote('${version.id}', ${n})"
+                >${n}</button>
+              `).join('')}
+            </div>
+            <div class="card-score">
+              <span class="score-label">Your Score:</span>
+              <span class="score-value mono">${isVoted ? vote + '/10' : '—'}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Cast a vote
+    function castVote(id, score) {
+      votes[id] = score;
+      localStorage.setItem('aibos-votes', JSON.stringify(votes));
+      
+      // Record to history
+      voteHistory.push({
+        version: id,
+        score: score,
+        voter: getVoterName(),
+        timestamp: new Date().toISOString()
+      });
+      localStorage.setItem('aibos-vote-history', JSON.stringify(voteHistory));
+      
+      renderCards();
+      updateStats();
+    }
+
+    // Get winner
+    function getWinner() {
+      let highest = -1;
+      let winner = null;
+      versions.forEach(v => {
+        if (votes[v.id] !== undefined && votes[v.id] > highest) {
+          highest = votes[v.id];
+          winner = v;
+        }
+      });
+      return winner ? { ...winner, score: highest } : null;
+    }
+
+    // Update stats
+    function updateStats() {
+      const votedCount = Object.keys(votes).length;
+      document.getElementById('votedCount').textContent = votedCount;
+
+      const winner = getWinner();
+      if (winner) {
+        document.getElementById('highestScore').textContent = winner.score + '/10';
+        document.getElementById('winnerName').textContent = winner.name;
+        document.getElementById('winnerScore').textContent = winner.score;
+      } else {
+        document.getElementById('highestScore').textContent = '—';
+      }
+
+      // Show results panel when all voted
+      const resultsPanel = document.getElementById('resultsPanel');
+      if (votedCount >= versions.length) {
+        resultsPanel.classList.add('show');
+      } else {
+        resultsPanel.classList.remove('show');
+      }
+    }
+
+    // Reset votes
+    function resetVotes() {
+      if (confirm('Are you sure you want to reset all votes?')) {
+        votes = {};
+        localStorage.removeItem('aibos-votes');
+        renderCards();
+        updateStats();
+      }
+    }
+
+    // Deploy winner
+    function deployWinner() {
+      const winner = getWinner();
+      if (!winner) {
+        alert('No winner yet! Please vote on all versions first.');
+        return;
+      }
+      
+      const instructions = `
+🏆 WINNER: ${winner.name} (Score: ${winner.score}/10)
+
+📋 DEPLOYMENT STEPS:
+
+1. Copy the winner file to deploy folder:
+   copy "${winner.file}" "deploy\\index.html"
+
+2. Deploy to Vercel:
+   cd deploy
+   npx vercel --prod
+
+3. Or drag the deploy folder to vercel.com/new
+
+The winning file is: ${winner.file}
+      `;
+      
+      alert(instructions);
+      
+      // Also log to console for easy copying
+      console.log('='.repeat(50));
+      console.log('WINNER:', winner.name);
+      console.log('FILE:', winner.file);
+      console.log('SCORE:', winner.score + '/10');
+      console.log('='.repeat(50));
+    }
+
+    // Preview modal
+    function openPreview(file, name) {
+      document.getElementById('modalTitle').textContent = name;
+      document.getElementById('modalIframe').src = file;
+      document.getElementById('previewModal').classList.add('show');
+    }
+
+    function closeModal() {
+      document.getElementById('previewModal').classList.remove('show');
+      document.getElementById('modalIframe').src = '';
+    }
+
+    // Close modal on escape
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    // Click outside modal to close
+    document.getElementById('previewModal').addEventListener('click', e => {
+      if (e.target.id === 'previewModal') closeModal();
+    });
+
+    // Initialize on load
+    init();
+  </script>
+</body>
+</html>
+

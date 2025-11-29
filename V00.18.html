@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AIBOS Nexus‑Lynx — Control Plane for Human Intent</title>
+  <meta name="description" content="AIBOS Nexus-Lynx is the control plane for human intent — one lifeline connecting you to a constellation of AI agents with proof, governance, and elegance." />
+  <style>
+    /* ------------------------------
+       Design Tokens (CSS Variables)
+    -------------------------------*/
+    :root {
+      /* Palette */
+      --canvas: #0b0f13;
+      --surface: #12171d;
+      --ink: #e6edf3;
+      --muted-ink: #9aa7b4;
+      --accent: #7cc3ff;
+      --logic: #86f6a9;
+      --glow: #ffd98a;
+
+      /* Brand Metallic */
+      --metal-text: linear-gradient(180deg, #cfd6de 0%, #9aa7b4 50%, #cfd6de 100%);
+
+      /* Elevation & Borders */
+      --photonic-border: rgba(255, 255, 255, 0.08);
+      --glass-bg: rgba(255, 255, 255, 0.04);
+      --glass-blur: saturate(140%) blur(12px);
+
+      /* Motion */
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+      --dur-fast: 280ms;
+      --dur-med: 560ms;
+      --dur-slow: 900ms;
+
+      /* Layout */
+      --maxw: 1200px;
+      --pad-section: clamp(56px, 12vw, 120px) 20px;
+      --radius: 16px;
+    }
+
+    /* ------------------------------
+       Base
+    -------------------------------*/
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+      color: var(--ink);
+      background: var(--canvas);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    .container { width: 100%; max-width: var(--maxw); margin: 0 auto; }
+
+    /* Background canvases */
+    #canvas-noise, #living-string-canvas {
+      position: fixed; inset: 0; z-index: -2;
+      display: block;
+    }
+    #living-string-canvas { z-index: -1; mix-blend-mode: screen; opacity: 0.55; }
+
+    /* Header */
+    .site-header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: var(--glass-blur);
+      background: linear-gradient(180deg, rgba(10,14,18,0.65), rgba(10,14,18,0.35));
+      border-bottom: 1px solid var(--photonic-border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 20px;
+    }
+    .brand {
+      display: flex; align-items: center; gap: 12px; font-weight: 600; letter-spacing: 0.4px;
+    }
+    .brand-glyph {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: radial-gradient(120px 120px at 50% 50%, #92d7ff 0%, #3e6ea3 40%, #0b0f13 75%);
+      box-shadow: 0 0 18px rgba(124,195,255,0.4), inset 0 0 12px rgba(255,255,255,0.1);
+      border: 1px solid var(--photonic-border);
+    }
+    .nav-links { display: flex; gap: 18px; }
+    .nav-links a { color: var(--muted-ink); transition: color var(--dur-fast) var(--ease-smooth); }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* Sections */
+    section { padding: var(--pad-section); position: relative; }
+    .section-title {
+      font-size: clamp(28px, 4vw, 42px);
+      margin: 0 0 14px;
+      background: var(--metal-text);
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+    }
+    .kicker {
+      color: var(--muted-ink); font-size: 12px; letter-spacing: 1.6px; text-transform: uppercase;
+      display: inline-block; margin-bottom: 10px;
+    }
+    .hero-title {
+      font-size: clamp(36px, 6vw, 64px);
+      margin: 8px 0 12px 0;
+      line-height: 1.06;
+      background: var(--metal-text);
+      -webkit-background-clip: text; background-clip: text;
+      color: transparent;
+    }
+    .hero-accent { color: var(--accent); }
+    .subtitle { color: var(--muted-ink); max-width: 800px; font-size: clamp(16px, 2.2vw, 18px); }
+
+    /* Glass cards & photonic borders */
+    .glass {
+      background: var(--glass-bg);
+      border: 1px solid var(--photonic-border);
+      border-radius: var(--radius);
+      box-shadow:
+        0 1px 0 rgba(255,255,255,0.04) inset,
+        0 18px 40px rgba(0,0,0,0.35);
+    }
+
+    /* Act I — Noise */
+    .act-noise .hero {
+      display: grid; gap: 16px;
+    }
+
+    /* Act II — Lifeline */
+    .lifeline-layout {
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px;
+    }
+    .lifeline-copy .cta-row { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+    .btn {
+      padding: 12px 16px; border-radius: 10px; border: 1px solid var(--photonic-border);
+      color: var(--ink); background: rgba(255,255,255,0.02);
+      transition: transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) var(--ease-smooth), border-color var(--dur-fast) var(--ease-smooth);
+      cursor: pointer;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(255,255,255,0.16); box-shadow: 0 8px 28px rgba(124,195,255,0.15); }
+    .btn-primary { background: linear-gradient(180deg, #183043, #0f1c28); border-color: rgba(124,195,255,0.35); }
+    .btn-secondary { background: rgba(255,255,255,0.03); }
+
+    /* Orbit visualization */
+    .orbit {
+      position: relative; min-height: 360px; overflow: hidden;
+    }
+    .orbit .core {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: 110px; height: 110px; border-radius: 50%;
+      background: radial-gradient(180px 180px at 50% 50%, #a7ffcf 0%, #3b6e54 40%, #0b0f13 75%);
+      box-shadow: 0 0 28px rgba(134,246,169,0.45), inset 0 0 18px rgba(255,255,255,0.12);
+      border: 1px solid rgba(134,246,169,0.35);
+    }
+    .orbit .ring {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      border: 1px dashed rgba(255,255,255,0.08); border-radius: 50%;
+      animation: ringPulse var(--dur-slow) var(--ease-smooth) forwards;
+    }
+    .orbit .node {
+      position: absolute; width: 12px; height: 12px; border-radius: 50%;
+      background: #7cc3ff; box-shadow: 0 0 16px rgba(124,195,255,0.6);
+      animation: orbitMove 16s linear infinite;
+    }
+    .orbit .node label {
+      position: absolute; top: 16px; left: 12px; white-space: nowrap;
+      color: var(--muted-ink); font-size: 12px;
+      transform-origin: left center;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--photonic-border);
+      padding: 6px 8px; border-radius: 8px;
+      backdrop-filter: var(--glass-blur);
+    }
+    @keyframes ringPulse {
+      from { transform: translate(-50%, -50%) scale(0.96); opacity: 0.8; }
+      to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+    @keyframes orbitMove {
+      0% { transform: rotate(0deg) translateX(140px) rotate(0deg); }
+      100% { transform: rotate(360deg) translateX(140px) rotate(-360deg); }
+    }
+
+    /* Act III — Workflow HUD */
+    .workflow-layout {
+      display: grid; grid-template-columns: 0.95fr 1.15fr 0.9fr; gap: 24px;
+    }
+    .command-stream { padding: 16px; }
+    .command-input {
+      width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--photonic-border);
+      background: rgba(255,255,255,0.03); color: var(--ink);
+      outline: none; transition: border-color var(--dur-fast) var(--ease-smooth);
+    }
+    .command-input:focus { border-color: rgba(124,195,255,0.35); box-shadow: 0 0 0 6px rgba(124,195,255,0.08); }
+
+    .workflow-hud {
+      position: relative; min-height: 420px; padding: 18px;
+      overflow: hidden;
+    }
+    .connections-layer {
+      position: absolute; inset: 0; pointer-events: none;
+      filter: drop-shadow(0 6px 14px rgba(124,195,255,0.15));
+    }
+    .agent-node {
+      position: absolute; min-width: 180px; max-width: 220px;
+      padding: 12px; border-radius: 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--photonic-border);
+      backdrop-filter: var(--glass-blur);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.04);
+      transition: transform var(--dur-fast) var(--ease-spring), border-color var(--dur-fast) var(--ease-smooth);
+    }
+    .agent-node:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.14); }
+    .agent-title { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+    .agent-role { font-size: 12px; color: var(--muted-ink); margin-bottom: 8px; }
+    .agent-behavior { font-size: 12px; color: #cfe7ff; margin-bottom: 10px; }
+    .confidence-bar {
+      height: 6px; border-radius: 6px; background: rgba(255,255,255,0.06); overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .confidence-bar .fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #86f6a9 0%, #7cc3ff 100%);
+      transition: width 1200ms var(--ease-smooth);
+    }
+
+    .workflow-scenes { display: grid; gap: 12px; }
+    .scene-card { padding: 14px; }
+    .scene-title { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .scene-desc { font-size: 12px; color: var(--muted-ink); }
+
+    /* Proof & Comparison */
+    .proof-grid {
+      display: grid; grid-template-columns: 0.6fr 1.4fr; gap: 20px;
+    }
+    .score {
+      display: grid; place-items: center; padding: 16px;
+    }
+    .compare { padding: 16px; }
+    .table {
+      width: 100%; border-collapse: collapse; overflow: hidden; border-radius: 12px;
+      border: 1px solid var(--photonic-border);
+    }
+    .table th, .table td {
+      padding: 12px 10px; border-bottom: 1px solid rgba(255,255,255,0.06); text-align: left;
+      color: var(--ink);
+    }
+    .table th { color: var(--muted-ink); font-weight: 500; }
+    .table tr:hover td { background: rgba(255,255,255,0.03); }
+
+    /* CTA */
+    .cta { text-align: center; }
+    .cta h2 { margin: 0 0 12px; }
+    .cta .cta-row { justify-content: center; }
+
+    /* Reveal on scroll */
+    .reveal { opacity: 0; transform: translateY(16px); transition: opacity var(--dur-med) var(--ease-smooth), transform var(--dur-med) var(--ease-smooth); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Metallic separators */
+    .divider {
+      height: 1px; width: 100%;
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.12) 20%, rgba(255,255,255,0.12) 80%, rgba(255,255,255,0) 100%);
+      margin: 24px 0;
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .lifeline-layout, .workflow-layout, .proof-grid {
+        grid-template-columns: 1fr; 
+      }
+      .orbit { min-height: 300px; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Global Background Canvases -->
+  <canvas id="canvas-noise"></canvas>
+  <canvas id="living-string-canvas"></canvas>
+
+  <!-- Header -->
+  <header class="site-header">
+    <nav class="nav container">
+      <div class="brand">
+        <div class="brand-glyph" aria-hidden="true"></div>
+        <span>AIBOS Nexus‑Lynx</span>
+      </div>
+      <div class="nav-links">
+        <a href="#act-noise">Noise</a>
+        <a href="#act-lifeline">Lifeline</a>
+        <a href="#act-workflow">Agents</a>
+        <a href="#act-proof">Proof</a>
+        <a href="#act-cta">Start</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ACT I: NOISE -->
+  <section id="act-noise" class="act-noise">
+    <div class="container hero">
+      <span class="kicker">AIBOS NEXUS · HUMAN / SYSTEM RELATIONSHIP</span>
+      <h1 class="hero-title">Noise is the default.<br><span class="hero-accent">Nexus‑Lynx is the lifeline.</span></h1>
+      <p class="subtitle reveal">
+        Work is scattered across dashboards, warehouses, tickets, and chats. The lifeline pulls a single thread through all of it — with proof, governance, and elegance.
+      </p>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ACT II: THE LIFELINE / NEXUS -->
+  <section id="act-lifeline">
+    <div class="container lifeline-layout">
+      <div class="lifeline-copy">
+        <span class="kicker">Control plane for human intent</span>
+        <h2 class="section-title">One thread from your hand to every system you rely on.</h2>
+        <p class="subtitle">
+          Pull once. Agents, policies, and systems respond together — without juggling ten dashboards.
+        </p>
+        <div class="cta-row">
+          <button class="btn btn-primary" id="ctaDesign">Design your first agentic workflow</button>
+          <button class="btn btn-secondary" id="ctaWhitepaper">View kernel & governance whitepaper</button>
+        </div>
+      </div>
+      <div class="orbit glass reveal" id="orbitViz" aria-label="Agent constellation orbiting the human core">
+        <div class="core" title="Human Core"></div>
+        <div class="ring" style="width: 260px; height: 260px; border-radius: 50%;"></div>
+        <div class="ring" style="width: 360px; height: 360px; border-radius: 50%;"></div>
+
+        <!-- Orbiting nodes -->
+        <div class="node" style="top:50%; left:50%;">
+          <label>Systems</label>
+        </div>
+        <div class="node" style="top:50%; left:50%; animation-delay: -4s;">
+          <label>Agents</label>
+        </div>
+        <div class="node" style="top:50%; left:50%; animation-delay: -8s;">
+          <label>Data</label>
+        </div>
+        <div class="node" style="top:50%; left:50%; animation-delay: -12s;">
+          <label>Policies</label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ACT III: AGENTIC WORKFLOW HUD -->
+  <section id="act-workflow">
+    <div class="container workflow-layout">
+      <!-- Command stream -->
+      <div class="glass command-stream">
+        <span class="kicker">Command stream</span>
+        <input class="command-input" id="cmdInput" placeholder="/orchestrate quarter‑end close across 7 entities" />
+        <div class="scene-desc" style="margin-top:10px;">Recent: /map schema lineage · /audit vendor contracts · /refile broken pipelines</div>
+      </div>
+
+      <!-- HUD -->
+      <div class="glass workflow-hud reveal" id="hud">
+        <svg class="connections-layer" id="connLayer" width="100%" height="100%"></svg>
+
+        <!-- Agent nodes -->
+        <div class="agent-node" id="node-orchestrator" style="left: 50%; top: 22%; transform: translate(-50%, -50%);">
+          <div class="agent-title">Lynx Orchestrator</div>
+          <div class="agent-role">Agent · Orchestrator</div>
+          <div class="agent-behavior">Reads intent, routes to specialist agents.</div>
+          <div class="confidence-bar"><div class="fill" style="width: 78%;"></div></div>
+        </div>
+
+        <div class="agent-node" id="node-schema" style="left: 16%; top: 58%;">
+          <div class="agent-title">Schema Guardian</div>
+          <div class="agent-role">Agent · Data Contracts</div>
+          <div class="agent-behavior">Protected 3 pipelines; repaired 2 keys.</div>
+          <div class="confidence-bar"><div class="fill" style="width: 84%;"></div></div>
+        </div>
+
+        <div class="agent-node" id="node-workspace" style="left: 72%; top: 62%;">
+          <div class="agent-title">Workspace Co‑Pilot</div>
+          <div class="agent-role">Agent · Summaries</div>
+          <div class="agent-behavior">Drafted daily brief; queued actions.</div>
+          <div class="confidence-bar"><div class="fill" style="width: 73%;"></div></div>
+        </div>
+
+        <div class="agent-node" id="node-audit" style="left: 20%; top: 28%;">
+          <div class="agent-title">Audit Sentinel</div>
+          <div class="agent-role">Agent · Trace & Proof</div>
+          <div class="agent-behavior">Exported proof of work; flagged anomalies.</div>
+          <div class="confidence-bar"><div class="fill" style="width: 91%;"></div></div>
+        </div>
+
+        <div class="agent-node" id="node-knowledge" style="left: 82%; top: 26%;">
+          <div class="agent-title">Knowledge Cartographer</div>
+          <div class="agent-role">Agent · Map Systems</div>
+          <div class="agent-behavior">Unified Google, Figma, Cursor schemas.</div>
+          <div class="confidence-bar"><div class="fill" style="width: 67%;"></div></div>
+        </div>
+
+        <div class="agent-node" id="node-risk" style="left: 50%; top: 85%; transform: translate(-50%, -50%);">
+          <div class="agent-title">Risk & Ethics Monitor</div>
+          <div class="agent-role">Agent · Scores</div>
+          <div class="agent-behavior">Scoring actions for compliance & risk.</div>
+          <div class="confidence-bar"><div class="fill" style="width: 88%;"></div></div>
+        </div>
+      </div>
+
+      <!-- Scenes -->
+      <div class="workflow-scenes">
+        <div class="glass scene-card reveal">
+          <div class="scene-title">Life Workspace</div>
+          <div class="scene-desc">“Good morning. Rhythm stable. 3 items require governance.” Snapshots & queued actions.</div>
+        </div>
+        <div class="glass scene-card reveal">
+          <div class="scene-title">Audit Room</div>
+          <div class="scene-desc">Trace nodes, lineage paths, “Export Proof of Work” — trust and auditability.</div>
+        </div>
+        <div class="glass scene-card reveal">
+          <div class="scene-title">Architecture of Flow</div>
+          <div class="scene-desc">Three‑act canvas: noise, lifeline thread, agent board with live connections.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- PROOF & COMPARISON -->
+  <section id="act-proof">
+    <div class="container proof-grid">
+      <div class="glass score">
+        <svg width="180" height="180" viewBox="0 0 180 180" aria-label="Score donut">
+          <defs>
+            <linearGradient id="scoreGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#86f6a9"/>
+              <stop offset="100%" stop-color="#7cc3ff"/>
+            </linearGradient>
+          </defs>
+          <circle cx="90" cy="90" r="70" stroke="rgba(255,255,255,0.08)" stroke-width="16" fill="none"/>
+          <circle id="scoreRing" cx="90" cy="90" r="70" stroke="url(#scoreGrad)" stroke-width="16" fill="none"
+                  stroke-linecap="round" stroke-dasharray="440" stroke-dashoffset="440"
+                  transform="rotate(-90 90 90)"/>
+          <text x="50%" y="50%" text-anchor="middle" dy="8" fill="#e6edf3" font-size="28" font-weight="600">93</text>
+          <text x="50%" y="50%" text-anchor="middle" dy="34" fill="#9aa7b4" font-size="12">Agentic Trust Score</text>
+        </svg>
+        <div class="scene-desc" style="margin-top:10px; text-align:center;">
+          We don’t replace your stack. We give it a brain and a conscience.
+        </div>
+      </div>
+
+      <div class="glass compare">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>Your Stack</th>
+              <th>Nexus‑Lynx</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Control plane for intent</td>
+              <td>None / fragmented</td>
+              <td>Unified lifeline</td>
+            </tr>
+            <tr>
+              <td>Agent coordination</td>
+              <td>Manual / ad‑hoc</td>
+              <td>Orchestrated with proof</td>
+            </tr>
+            <tr>
+              <td>Auditability</td>
+              <td>Partial / opaque</td>
+              <td>Traceable, exportable</td>
+            </tr>
+            <tr>
+              <td>Risk & ethics scoring</td>
+              <td>Not integrated</td>
+              <td>Continuous, contextual</td>
+            </tr>
+            <tr>
+              <td>System mapping</td>
+              <td>Per‑tool silos</td>
+              <td>Cartography across tools</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- CTA -->
+  <section id="act-cta" class="cta">
+    <div class="container">
+      <h2 class="section-title">Pull the thread. See what happens.</h2>
+      <p class="subtitle">Future‑proof co‑pilot for teams — human in control, agents in concert.</p>
+      <div class="cta-row" style="display:flex; gap:12px; margin-top:16px;">
+        <button class="btn btn-primary" id="ctaStart">Start building your control plane</button>
+        <button class="btn btn-secondary" id="ctaDocs">View kernel & governance whitepaper</button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    /* ------------------------------------
+       Simple Perlin-like Noise Background
+    -------------------------------------*/
+    (function() {
+      const c = document.getElementById('canvas-noise');
+      const ctx = c.getContext('2d');
+      function resize() { c.width = innerWidth; c.height = innerHeight; }
+      resize(); addEventListener('resize', resize);
+
+      let t = 0;
+      function rnd(x,y,seed){ return Math.sin(x*12.9898 + y*78.233 + seed)*43758.5453 % 1; }
+      function draw() {
+        t += 0.005;
+        const w = c.width, h = c.height, img = ctx.createImageData(w, h), data = img.data;
+        for (let y=0; y<h; y+=2) {
+          for (let x=0; x<w; x+=2) {
+            const n = Math.abs(Math.sin((x*0.002) + (y*0.003) + t) * rnd(x,y,t));
+            const v = Math.floor(10 + n*22);
+            const idx = (y*w + x) * 4;
+            data[idx] = v; data[idx+1] = v+2; data[idx+2] = v+6; data[idx+3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    /* ------------------------------------
+       Living String (SVG Path Animation)
+    -------------------------------------*/
+    (function() {
+      const canvas = document.getElementById('living-string-canvas');
+      const ctx = canvas.getContext('2d');
+      function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+      resize(); addEventListener('resize', resize);
+
+      let points = [];
+      const count = 64;
+      for (let i=0;i<count;i++){
+        points.push({x: (i/(count-1))*innerWidth, y: innerHeight*0.4, vy: 0});
+      }
+      let mouseX = innerWidth/2, mouseY = innerHeight*0.4, mouseActive=false;
+
+      addEventListener('mousemove', (e)=>{ mouseX = e.clientX; mouseY = e.clientY; mouseActive=true; });
+      addEventListener('mouseleave', ()=>{ mouseActive=false; });
+
+      function step(){
+        for (let i=0;i<count;i++){
+          const p = points[i];
+          const dx = p.x - mouseX;
+          const dy = p.y - mouseY;
+          const dist = Math.sqrt(dx*dx+dy*dy);
+          const influence = Math.max(0, 1 - dist/220);
+          p.vy += (mouseActive ? (dy/dist||0)*influence*0.9 : 0);
+          p.vy *= 0.92;
+          p.y += p.vy;
+          // gentle baseline pull
+          p.y += (innerHeight*0.42 - p.y)*0.02;
+        }
+      }
+
+      function draw(){
+        step();
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        // gradient stroke
+        const grad = ctx.createLinearGradient(0,0,canvas.width,0);
+        grad.addColorStop(0,'#7cc3ff');
+        grad.addColorStop(0.5,'#ffd98a');
+        grad.addColorStop(1,'#86f6a9');
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = grad;
+
+        ctx.beginPath();
+        for (let i=0;i<count;i++){
+          const p = points[i];
+          const nx = points[i+1]?.x ?? p.x;
+          const ny = points[i+1]?.y ?? p.y;
+          const cx = (p.x + nx)/2;
+          const cy = (p.y + ny)/2;
+          if (i===0) ctx.moveTo(p.x,p.y);
+          else ctx.quadraticCurveTo(p.x,p.y,cx,cy);
+        }
+        ctx.stroke();
+
+        // cursor dot
+        ctx.fillStyle = '#cfe7ff';
+        ctx.beginPath(); ctx.arc(mouseX, mouseY, 2.5, 0, Math.PI*2); ctx.fill();
+
+        requestAnimationFrame(draw);
+      }
+      draw();
+    })();
+
+    /* ------------------------------------
+       Scroll reveal
+    -------------------------------------*/
+    const revealEls = document.querySelectorAll('.reveal');
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.15 });
+    revealEls.forEach(el => io.observe(el));
+
+    /* ------------------------------------
+       Animate score donut
+    -------------------------------------*/
+    (function(){
+      const ring = document.getElementById('scoreRing');
+      const target = 440 * (1 - 0.93); // 93 / 100
+      let start = null;
+      function animate(ts){
+        if (!start) start = ts;
+        const p = Math.min((ts-start)/1200, 1);
+        const val = 440 - (440 - target)*p;
+        ring.setAttribute('stroke-dashoffset', val.toFixed(2));
+        if (p < 1) requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+    })();
+
+    /* ------------------------------------
+       Connections between agent nodes
+    -------------------------------------*/
+    (function(){
+      const hud = document.getElementById('hud');
+      const svg = document.getElementById('connLayer');
+
+      function getCenter(el){
+        const r = el.getBoundingClientRect();
+        const hr = hud.getBoundingClientRect();
+        return { x: r.left - hr.left + r.width/2, y: r.top - hr.top + r.height/2 };
+      }
+
+      const pairs = [
+        ['node-orchestrator','node-schema'],
+        ['node-orchestrator','node-workspace'],
+        ['node-orchestrator','node-audit'],
+        ['node-orchestrator','node-knowledge'],
+        ['node-orchestrator','node-risk'],
+        ['node-schema','node-audit'],
+        ['node-knowledge','node-workspace'],
+        ['node-risk','node-workspace']
+      ];
+
+      function draw(){
+        const rect = hud.getBoundingClientRect();
+        svg.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`);
+        svg.innerHTML = '';
+        pairs.forEach(([a,b],i)=>{
+          const elA = document.getElementById(a);
+          const elB = document.getElementById(b);
+          const A = getCenter(elA), B = getCenter(elB);
+          const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+          const mx = (A.x + B.x)/2;
+          const my = (A.y + B.y)/2;
+          const d = `M ${A.x} ${A.y} Q ${mx} ${my-20} ${B.x} ${B.y}`;
+          path.setAttribute('d', d);
+          path.setAttribute('fill','none');
+          path.setAttribute('stroke', i%2===0 ? '#7cc3ff' : '#86f6a9');
+          path.setAttribute('stroke-width','1.6');
+          path.setAttribute('stroke-linecap','round');
+          path.setAttribute('stroke-dasharray','160');
+          path.setAttribute('stroke-dashoffset','160');
+          svg.appendChild(path);
+
+          // animate dash
+          setTimeout(()=> {
+            path.animate([{ strokeDashoffset: 160 }, { strokeDashoffset: 0 }], { duration: 900 + i*120, easing: 'ease-out', fill: 'forwards' });
+          }, 150 + i*60);
+        });
+      }
+      draw();
+      addEventListener('resize', draw);
+    })();
+
+    /* ------------------------------------
+       CTA interactions (placeholder)
+    -------------------------------------*/
+    document.getElementById('ctaDesign').addEventListener('click', () => {
+      alert('Design workflow: Open Beast-style modal with live flows (placeholder).');
+    });
+    document.getElementById('ctaWhitepaper').addEventListener('click', () => {
+      alert('Whitepaper: Kernel & governance (placeholder).');
+    });
+    document.getElementById('ctaStart').addEventListener('click', () => {
+      alert('Getting started: Initialize your control plane (placeholder).');
+    });
+
+    /* ------------------------------------
+       Confidence bars on load
+    -------------------------------------*/
+    window.addEventListener('load', () => {
+      document.querySelectorAll('.confidence-bar .fill').forEach((el, i) => {
+        const w = el.style.width;
+        el.style.width = '0%';
+        setTimeout(() => { el.style.width = w; }, 300 + i*120);
+      });
+    });
+  </script>
+</body>
+</html>

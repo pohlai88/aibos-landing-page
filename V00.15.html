@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <title>AIBOS Nexus-Lynx | Control Plane for Human Intent</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <!-- Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* =========================================================
+         0. DESIGN TOKENS (CSS VARIABLES)
+         ========================================================= */
+
+      :root {
+        --canvas: #060708;
+        --surface: #111216;
+        --surface-alt: #181920;
+        --ink: #f5f2ea;
+        --ink-soft: #c4c1b8;
+        --accent: #d4a373;
+        --accent-soft: rgba(212, 163, 115, 0.16);
+        --logic: #7c8494;
+        --danger: #f97373;
+        --success: #4ade80;
+        --border-subtle: rgba(255, 255, 255, 0.06);
+        --border-strong: rgba(255, 255, 255, 0.12);
+        --glow: rgba(212, 163, 115, 0.6);
+
+        --radius-lg: 18px;
+        --radius-xl: 26px;
+        --radius-pill: 999px;
+
+        --shadow-soft: 0 18px 40px rgba(0, 0, 0, 0.55);
+        --shadow-subtle: 0 12px 24px rgba(0, 0, 0, 0.45);
+
+        --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo,
+          Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+        --section-padding-y: clamp(4rem, 8vh, 6rem);
+        --container-width: 1120px;
+
+        --hero-title-size: clamp(2.6rem, 3.2vw + 1.6rem, 3.4rem);
+        --section-title-size: clamp(1.8rem, 1.3vw + 1.6rem, 2.2rem);
+        --transition-fast: 180ms ease-out;
+        --transition-med: 260ms ease;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        font-family: var(--font-sans);
+        background: radial-gradient(
+            circle at top,
+            rgba(212, 163, 115, 0.12),
+            transparent 55%
+          ),
+          radial-gradient(
+            circle at bottom,
+            rgba(148, 163, 184, 0.22),
+            transparent 60%
+          ),
+          var(--canvas);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* =========================================================
+         1. GLOBAL LAYOUT
+         ========================================================= */
+
+      .page {
+        position: relative;
+        color: var(--ink);
+        overflow: hidden;
+      }
+
+      .bg-layer {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .bg-layer::before {
+        content: "";
+        position: absolute;
+        inset: -40px;
+        background-image: radial-gradient(
+            circle at 0 0,
+            rgba(212, 163, 115, 0.12),
+            transparent 50%
+          ),
+          radial-gradient(
+            circle at 100% 100%,
+            rgba(56, 189, 248, 0.12),
+            transparent 55%
+          );
+        opacity: 0.75;
+        mix-blend-mode: screen;
+      }
+
+      .container {
+        width: 100%;
+        max-width: var(--container-width);
+        margin: 0 auto;
+        padding-inline: 1.6rem;
+      }
+
+      main {
+        position: relative;
+        z-index: 2;
+      }
+
+      section {
+        padding-block: var(--section-padding-y);
+      }
+
+      /* =========================================================
+         2. TYPOGRAPHY & BASICS
+         ========================================================= */
+
+      .kicker {
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        font-size: 0.75rem;
+        color: var(--logic);
+        font-weight: 500;
+      }
+
+      .hero-title {
+        font-size: var(--hero-title-size);
+        line-height: 1.05;
+        letter-spacing: -0.04em;
+        margin: 0.6rem 0 1rem;
+        background: linear-gradient(
+          120deg,
+          #faf5e7,
+          #d4d4dd,
+          #facc6b,
+          #f5f2ea
+        );
+        -webkit-background-clip: text;
+        color: transparent;
+      }
+
+      .hero-title span {
+        color: var(--accent);
+        -webkit-text-fill-color: var(--accent);
+      }
+
+      .hero-subtitle {
+        max-width: 34rem;
+        line-height: 1.55;
+        color: var(--ink-soft);
+        margin-bottom: 1.8rem;
+      }
+
+      .section-title {
+        font-size: var(--section-title-size);
+        margin: 0.4rem 0 0.75rem;
+        letter-spacing: -0.025em;
+      }
+
+      .section-subtitle {
+        max-width: 38rem;
+        color: var(--ink-soft);
+        font-size: 0.98rem;
+        line-height: 1.6;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      /* =========================================================
+         3. NAVBAR
+         ========================================================= */
+
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        backdrop-filter: blur(20px);
+        background: linear-gradient(
+          to bottom,
+          rgba(6, 7, 8, 0.88),
+          rgba(6, 7, 8, 0.6),
+          transparent
+        );
+        border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.2rem;
+        padding-block: 0.9rem;
+      }
+
+      .nav-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .nav-logo {
+        width: 28px;
+        height: 28px;
+        border-radius: 999px;
+        border: 1px solid rgba(226, 232, 240, 0.5);
+        background: radial-gradient(
+          circle at 25% 0,
+          rgba(254, 249, 195, 0.9),
+          transparent 55%
+        );
+        box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.8),
+          0 0 18px rgba(212, 163, 115, 0.8);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .nav-logo::before {
+        content: "";
+        position: absolute;
+        inset: 12%;
+        border-radius: 999px;
+        border: 1px solid rgba(15, 23, 42, 0.8);
+        background: radial-gradient(
+            circle at 0 0,
+            rgba(212, 163, 115, 0.15),
+            transparent 55%
+          ),
+          radial-gradient(
+            circle at 100% 100%,
+            rgba(59, 130, 246, 0.15),
+            transparent 55%
+          );
+      }
+
+      .nav-title {
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+
+      .nav-tagline {
+        font-size: 0.78rem;
+        color: var(--logic);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        font-size: 0.82rem;
+      }
+
+      .nav-link {
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        color: var(--ink-soft);
+        border: 1px solid transparent;
+        transition: background-color var(--transition-fast),
+          border-color var(--transition-fast), color var(--transition-fast),
+          transform var(--transition-fast);
+      }
+
+      .nav-link:hover {
+        border-color: rgba(148, 163, 184, 0.5);
+        background: rgba(15, 23, 42, 0.88);
+        color: var(--ink);
+        transform: translateY(-1px);
+      }
+
+      .nav-cta {
+        padding: 0.45rem 1.1rem;
+        border-radius: 999px;
+        border: 1px solid rgba(248, 250, 252, 0.7);
+        background: radial-gradient(
+          circle at 0 0,
+          rgba(248, 250, 252, 0.22),
+          transparent 50%
+        );
+        box-shadow: 0 14px 30px rgba(15, 23, 42, 0.82);
+        font-size: 0.8rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      .nav-cta span.arrow {
+        font-size: 0.9rem;
+        transition: transform 160ms ease-out;
+      }
+
+      .nav-cta:hover span.arrow {
+        transform: translateX(3px);
+      }
+
+      @media (max-width: 720px) {
+        .nav-inner {
+          flex-wrap: wrap;
+        }
+        .nav-links {
+          display: none;
+        }
+      }
+
+      /* =========================================================
+         4. CARDS & BUTTONS
+         ========================================================= */
+
+      .card {
+        position: relative;
+        border-radius: var(--radius-lg);
+        background: radial-gradient(
+            circle at top left,
+            rgba(212, 163, 115, 0.12),
+            transparent 55%
+          ),
+          rgba(15, 23, 42, 0.96);
+        border: 1px solid var(--border-subtle);
+        box-shadow: var(--shadow-soft);
+        overflow: hidden;
+      }
+
+      .card--ghost {
+        background: rgba(15, 23, 42, 0.8);
+        box-shadow: var(--shadow-subtle);
+      }
+
+      .card--photon {
+        border-image: linear-gradient(
+            135deg,
+            rgba(250, 250, 249, 0.8),
+            rgba(148, 163, 184, 0.12)
+          )
+          1;
+      }
+
+      .card--accent {
+        border-image: linear-gradient(
+            135deg,
+            rgba(212, 163, 115, 0.9),
+            rgba(212, 163, 115, 0.15)
+          )
+          1;
+      }
+
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        align-items: center;
+      }
+
+      .btn-primary {
+        border-radius: var(--radius-pill);
+        padding: 0.85rem 1.6rem;
+        border: none;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.92rem;
+        color: var(--canvas);
+        background: radial-gradient(
+          circle at top left,
+          #fef9c3,
+          #facc6b,
+          #d4a373
+        );
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.75);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: transform 140ms ease-out, box-shadow 140ms ease-out;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88);
+      }
+
+      .btn-secondary {
+        border-radius: var(--radius-pill);
+        padding: 0.8rem 1.35rem;
+        border: 1px solid rgba(148, 163, 184, 0.7);
+        background: rgba(15, 23, 42, 0.9);
+        color: var(--ink-soft);
+        font-size: 0.88rem;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: background-color var(--transition-fast),
+          border-color var(--transition-fast), transform var(--transition-fast),
+          color var(--transition-fast);
+      }
+
+      .btn-secondary:hover {
+        background: rgba(15, 23, 42, 1);
+        color: var(--ink);
+        transform: translateY(-1px);
+      }
+
+      .cta-arrow {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        color: var(--accent);
+        font-size: 0.78rem;
+      }
+
+      /* =========================================================
+         5. HERO (ACT I – NOISE)
+         ========================================================= */
+
+      .hero {
+        position: relative;
+        padding-top: 3.5rem;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+        gap: 2.4rem;
+        align-items: center;
+      }
+
+      .hero-chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-bottom: 1.2rem;
+      }
+
+      .hero-chip {
+        border-radius: 999px;
+        padding: 0.3rem 0.75rem;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        font-size: 0.72rem;
+        color: var(--logic);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        background: rgba(15, 23, 42, 0.88);
+      }
+
+      .hero-chip span.dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 30% 0, #facc6b, #d97706);
+      }
+
+      .hero-cta-note {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        margin-top: 0.7rem;
+        font-size: 0.8rem;
+        color: var(--logic);
+      }
+
+      .hero-cta-note span.badge {
+        border-radius: 999px;
+        padding: 0.12rem 0.6rem;
+        background: rgba(22, 163, 74, 0.2);
+        color: #bbf7d0;
+        border: 1px solid rgba(22, 163, 74, 0.8);
+        font-size: 0.72rem;
+      }
+
+      .hero-visual {
+        position: relative;
+      }
+
+      .hero-visual .card {
+        padding: 1.1rem;
+      }
+
+      .hero-lifeline {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        border-radius: calc(var(--radius-lg) - 6px);
+        background: radial-gradient(
+            circle at top,
+            rgba(15, 23, 42, 0.8),
+            rgba(15, 23, 42, 0.98)
+          ),
+          radial-gradient(
+            circle at bottom,
+            rgba(15, 23, 42, 1),
+            rgba(15, 23, 42, 1)
+          );
+        overflow: hidden;
+      }
+
+      .hero-lifeline svg {
+        width: 100%;
+        height: 100%;
+      }
+
+      .hero-lifeline path {
+        stroke: rgba(252, 252, 252, 0.85);
+        stroke-width: 2;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        filter: drop-shadow(0 0 12px rgba(212, 163, 115, 0.9));
+        stroke-dasharray: 1200;
+        stroke-dashoffset: 1200;
+        transition: stroke-dashoffset 1.4s cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      .hero-lifeline.is-drawn path {
+        stroke-dashoffset: 0;
+      }
+
+      .hero-lifeline-orb {
+        position: absolute;
+        width: 46px;
+        height: 46px;
+        border-radius: 999px;
+        border: 1px solid rgba(248, 250, 252, 0.5);
+        background: radial-gradient(
+          circle at 0 0,
+          #fef3c7,
+          rgba(212, 163, 115, 0.6)
+        );
+        top: 18%;
+        left: 10%;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: #1f2937;
+      }
+
+      .hero-lifeline-orb::after {
+        content: "human";
+      }
+
+      .hero-lifeline-node {
+        position: absolute;
+        width: 38px;
+        height: 38px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.9);
+        background: radial-gradient(
+          circle at 40% 0,
+          rgba(226, 232, 240, 1),
+          rgba(15, 23, 42, 1)
+        );
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.6rem;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: #e5e7eb;
+      }
+
+      .hero-lifeline-node.nexus {
+        top: 45%;
+        left: 46%;
+      }
+      .hero-lifeline-node.stack {
+        bottom: 12%;
+        right: 12%;
+      }
+
+      .hero-lifeline-node.nexus::after {
+        content: "nexus";
+      }
+
+      .hero-lifeline-node.stack::after {
+        content: "stack";
+      }
+
+      .hero-lifeline-label {
+        position: absolute;
+        inset-inline: 10%;
+        bottom: 12px;
+        padding: 0.4rem 0.6rem;
+        border-radius: var(--radius-pill);
+        background: linear-gradient(
+          90deg,
+          rgba(15, 23, 42, 0.9),
+          rgba(15, 23, 42, 0.7)
+        );
+        border: 1px solid rgba(148, 163, 184, 0.7);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+        font-size: 0.74rem;
+        color: var(--ink-soft);
+      }
+
+      .hero-lifeline-label span.dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 0 0, #22c55e, #166534);
+        box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+      }
+
+      .hero-lifeline-label span.key {
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-size: 0.68rem;
+      }
+
+      @media (max-width: 880px) {
+        .hero-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* =========================================================
+         6. ACT II – LIFELINE LAYERS
+         ========================================================= */
+
+      .lifeline-section {
+        border-top: 1px solid rgba(15, 23, 42, 1);
+      }
+
+      .lifeline-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: 2.4rem;
+        align-items: flex-start;
+      }
+
+      .lifeline-layers {
+        display: flex;
+        flex-direction: column;
+        gap: 0.85rem;
+        margin-top: 1.2rem;
+      }
+
+      .layer-card {
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-subtle);
+        background: radial-gradient(
+            circle at top left,
+            rgba(212, 163, 115, 0.09),
+            transparent 60%
+          ),
+          rgba(15, 23, 42, 0.96);
+        padding: 0.85rem 1.1rem;
+        display: flex;
+        gap: 0.9rem;
+        align-items: flex-start;
+        position: relative;
+      }
+
+      .layer-pill {
+        border-radius: 999px;
+        padding: 0.18rem 0.6rem;
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        border: 1px solid rgba(148, 163, 184, 0.7);
+        color: #e5e7eb;
+        background: rgba(15, 23, 42, 0.9);
+        margin-bottom: 0.35rem;
+      }
+
+      .layer-title {
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin-bottom: 0.2rem;
+      }
+
+      .layer-copy {
+        font-size: 0.84rem;
+        color: var(--ink-soft);
+        line-height: 1.6;
+      }
+
+      .layer-chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        margin-top: 0.5rem;
+      }
+
+      .layer-chip {
+        border-radius: 999px;
+        padding: 0.16rem 0.6rem;
+        font-size: 0.7rem;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        color: rgba(226, 232, 240, 0.8);
+        background: rgba(15, 23, 42, 0.9);
+      }
+
+      .lifeline-graphic {
+        position: relative;
+        min-height: 260px;
+      }
+
+      .lifeline-orbit {
+        border-radius: var(--radius-xl);
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        padding: 1.1rem 1.3rem;
+        background: radial-gradient(
+            circle at top,
+            rgba(15, 23, 42, 0.85),
+            rgba(15, 23, 42, 1)
+          ),
+          rgba(15, 23, 42, 1);
+        box-shadow: var(--shadow-soft);
+      }
+
+      .lifeline-orbit-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.8rem;
+        margin-bottom: 0.7rem;
+      }
+
+      .lifeline-orbit-title {
+        font-size: 0.86rem;
+        color: var(--ink-soft);
+      }
+
+      .lifeline-orbit-pill {
+        border-radius: 999px;
+        padding: 0.18rem 0.55rem;
+        font-size: 0.7rem;
+        border: 1px solid rgba(148, 163, 184, 0.7);
+        color: rgba(226, 232, 240, 0.9);
+      }
+
+      .orbit-diagram {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        border-radius: 18px;
+        background: radial-gradient(
+          circle at center,
+          rgba(15, 23, 42, 1),
+          rgba(6, 7, 8, 1)
+        );
+        overflow: hidden;
+      }
+
+      .orbit-ring {
+        position: absolute;
+        border-radius: 999px;
+        border: 1px dashed rgba(148, 163, 184, 0.5);
+        inset: 16%;
+      }
+
+      .orbit-ring.inner {
+        inset: 32%;
+        border-style: solid;
+        border-color: rgba(248, 250, 252, 0.25);
+      }
+
+      .orbit-core {
+        position: absolute;
+        width: 56px;
+        height: 56px;
+        border-radius: 999px;
+        border: 1px solid rgba(248, 250, 252, 0.85);
+        background: radial-gradient(
+          circle at 0 0,
+          #fef3c7,
+          rgba(212, 163, 115, 0.86)
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.72rem;
+        text-align: center;
+        color: #111827;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+      }
+
+      .orbit-node {
+        position: absolute;
+        min-width: 100px;
+        max-width: 160px;
+        border-radius: 999px;
+        padding: 0.18rem 0.55rem;
+        font-size: 0.7rem;
+        border: 1px solid rgba(148, 163, 184, 0.75);
+        background: rgba(15, 23, 42, 0.9);
+        color: rgba(226, 232, 240, 0.9);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .orbit-node span.dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 0 0, #60a5fa, #1d4ed8);
+      }
+
+      .orbit-node.human {
+        top: 12%;
+        left: 12%;
+      }
+
+      .orbit-node.systems {
+        bottom: 14%;
+        left: 10%;
+      }
+
+      .orbit-node.data {
+        top: 20%;
+        right: 10%;
+      }
+
+      .orbit-node.agents {
+        bottom: 18%;
+        right: 14%;
+      }
+
+      @media (max-width: 880px) {
+        .lifeline-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* =========================================================
+         7. ACT III – AGENTIC WORKFLOW HUD
+         ========================================================= */
+
+      .workflow-section {
+        border-top: 1px solid rgba(15, 23, 42, 1);
+      }
+
+      .workflow-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(
+            0,
+            0.95fr
+          );
+        gap: 1.8rem;
+        align-items: flex-start;
+      }
+
+      @media (max-width: 1120px) {
+        .workflow-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .command-stream {
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-subtle);
+        background: radial-gradient(
+            circle at top left,
+            rgba(212, 163, 115, 0.12),
+            transparent 65%
+          ),
+          rgba(15, 23, 42, 0.95);
+        padding: 1.1rem 1.1rem;
+        box-shadow: var(--shadow-soft);
+      }
+
+      .command-label {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        color: var(--logic);
+        margin-bottom: 0.6rem;
+      }
+
+      .command-input {
+        border-radius: var(--radius-pill);
+        border: 1px solid rgba(148, 163, 184, 0.8);
+        padding: 0.6rem 0.75rem;
+        background: rgba(15, 23, 42, 1);
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--ink-soft);
+      }
+
+      .command-input span.prompt {
+        opacity: 0.9;
+      }
+
+      .command-input span.cursor {
+        display: inline-block;
+        width: 7px;
+        height: 12px;
+        border-radius: 2px;
+        background: rgba(248, 250, 252, 0.9);
+        animation: cursorBlink 1.1s infinite;
+      }
+
+      @keyframes cursorBlink {
+        0%,
+        45% {
+          opacity: 1;
+        }
+        55%,
+        100% {
+          opacity: 0;
+        }
+      }
+
+      .command-recent {
+        margin-top: 0.85rem;
+        font-size: 0.78rem;
+        color: var(--ink-soft);
+      }
+
+      .command-pill-row {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        margin-top: 0.5rem;
+      }
+
+      .command-pill {
+        border-radius: var(--radius-pill);
+        padding: 0.25rem 0.6rem;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        background: rgba(15, 23, 42, 0.92);
+        color: rgba(226, 232, 240, 0.9);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      .command-pill span.badge {
+        border-radius: 999px;
+        padding: 0.1rem 0.4rem;
+        font-size: 0.7rem;
+        background: rgba(37, 99, 235, 0.18);
+        border: 1px solid rgba(59, 130, 246, 0.6);
+        color: rgba(191, 219, 254, 0.9);
+      }
+
+      /* HUD */
+
+      .hud {
+        position: relative;
+        border-radius: var(--radius-xl);
+        background: radial-gradient(
+            circle at top,
+            rgba(212, 163, 115, 0.12),
+            transparent 50%
+          ),
+          rgba(15, 23, 42, 0.98);
+        border: 1px solid var(--border-strong);
+        padding: 1.1rem 1.1rem;
+        box-shadow: var(--shadow-soft);
+        overflow: hidden;
+      }
+
+      .hud-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        margin-bottom: 0.6rem;
+      }
+
+      .hud-title {
+        font-size: 0.85rem;
+        color: var(--ink-soft);
+      }
+
+      .hud-pill {
+        border-radius: 999px;
+        padding: 0.18rem 0.55rem;
+        border: 1px solid rgba(148, 163, 184, 0.8);
+        font-size: 0.7rem;
+        color: rgba(226, 232, 240, 0.9);
+      }
+
+      .hud-body {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 5 / 3;
+        border-radius: 18px;
+        background: radial-gradient(
+          circle at top,
+          rgba(15, 23, 42, 1),
+          #020617
+        );
+        overflow: hidden;
+      }
+
+      .hud-connections {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .hud-connections path {
+        fill: none;
+        stroke: rgba(148, 163, 184, 0.45);
+        stroke-width: 1;
+        stroke-linecap: round;
+        stroke-dasharray: 220;
+        stroke-dashoffset: 220;
+        transition: stroke-dashoffset 0.9s ease-out;
+      }
+
+      .hud-connections.is-drawn path {
+        stroke-dashoffset: 0;
+      }
+
+      .agent-node {
+        position: absolute;
+        width: 160px;
+        border-radius: 1rem;
+        padding: 0.4rem 0.6rem;
+        background: rgba(15, 23, 42, 0.96);
+        border: 1px solid rgba(148, 163, 184, 0.75);
+        box-shadow: 0 14px 28px rgba(0, 0, 0, 0.9);
+        font-size: 0.74rem;
+        color: rgba(226, 232, 240, 0.96);
+        display: flex;
+        flex-direction: column;
+        gap: 0.1rem;
+        cursor: default;
+        transition: transform var(--transition-fast),
+          box-shadow var(--transition-fast), border-color var(--transition-fast),
+          background-color var(--transition-fast);
+      }
+
+      .agent-node:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 18px 36px rgba(0, 0, 0, 0.95);
+        border-color: rgba(212, 163, 115, 0.8);
+        background: radial-gradient(
+            circle at top left,
+            rgba(212, 163, 115, 0.18),
+            transparent 60%
+          ),
+          rgba(15, 23, 42, 1);
+      }
+
+      .agent-role {
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: rgba(148, 163, 184, 0.9);
+      }
+
+      .agent-name {
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+
+      .agent-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.4rem;
+        margin-top: 0.2rem;
+      }
+
+      .agent-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.7rem;
+        color: var(--ink-soft);
+      }
+
+      .agent-status span.dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 0 0, #4ade80, #166534);
+        box-shadow: 0 0 8px rgba(34, 197, 94, 0.9);
+      }
+
+      .agent-score {
+        font-family: var(--font-mono);
+        font-size: 0.7rem;
+        color: rgba(226, 232, 240, 0.9);
+      }
+
+      .agent-action {
+        font-size: 0.7rem;
+        color: rgba(209, 213, 219, 0.9);
+        margin-top: 0.25rem;
+      }
+
+      .agent-bar {
+        margin-top: 0.35rem;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(31, 41, 55, 0.9);
+        overflow: hidden;
+      }
+
+      .agent-bar span {
+        display: block;
+        height: 100%;
+        width: 0;
+        border-radius: 999px;
+        background: linear-gradient(
+          90deg,
+          rgba(59, 130, 246, 0.9),
+          rgba(129, 230, 217, 1)
+        );
+        transition: width 0.7s ease-out;
+      }
+
+      .hud.is-active .agent-bar span {
+        width: var(--level, 70%);
+      }
+
+      .agent-node.orchestrator {
+        left: 50%;
+        top: 52%;
+        transform: translate(-50%, -50%);
+      }
+
+      .agent-node.schema {
+        left: 10%;
+        top: 20%;
+      }
+
+      .agent-node.workspace {
+        left: 10%;
+        bottom: 12%;
+      }
+
+      .agent-node.audit {
+        right: 10%;
+        top: 18%;
+      }
+
+      .agent-node.knowledge {
+        right: 8%;
+        bottom: 18%;
+      }
+
+      .agent-node.risk {
+        left: 50%;
+        bottom: 6%;
+        transform: translateX(-50%);
+      }
+
+      /* Outcomes */
+
+      .workflow-outcomes {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .outcome-card {
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border-subtle);
+        background: rgba(15, 23, 42, 0.96);
+        padding: 0.9rem 0.95rem;
+        box-shadow: var(--shadow-subtle);
+      }
+
+      .outcome-label {
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        color: var(--logic);
+        margin-bottom: 0.3rem;
+      }
+
+      .outcome-title {
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin-bottom: 0.15rem;
+      }
+
+      .outcome-copy {
+        font-size: 0.8rem;
+        color: var(--ink-soft);
+        margin-bottom: 0.5rem;
+      }
+
+      .outcome-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.75rem;
+        color: var(--ink-soft);
+      }
+
+      .outcome-meta span.badge {
+        border-radius: 999px;
+        padding: 0.2rem 0.6rem;
+        border: 1px solid rgba(148, 163, 184, 0.7);
+      }
+
+      /* =========================================================
+         8. PROOF & COMPARISON
+         ========================================================= */
+
+      .proof-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+        gap: 2rem;
+        align-items: flex-start;
+      }
+
+      @media (max-width: 960px) {
+        .proof-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .score-card {
+        border-radius: var(--radius-lg);
+        padding: 1rem 1.1rem 1.1rem;
+        border: 1px solid var(--border-subtle);
+        background: radial-gradient(
+            circle at top left,
+            rgba(212, 163, 115, 0.16),
+            transparent 60%
+          ),
+          rgba(15, 23, 42, 0.98);
+        box-shadow: var(--shadow-soft);
+      }
+
+      .score-main {
+        display: flex;
+        align-items: center;
+        gap: 1.3rem;
+      }
+
+      .score-donut {
+        width: 84px;
+        height: 84px;
+        border-radius: 999px;
+        border: 2px solid rgba(24, 24, 27, 1);
+        background: radial-gradient(
+          circle at 0 0,
+          rgba(254, 249, 195, 1),
+          rgba(212, 163, 115, 1)
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.95);
+        font-family: var(--font-mono);
+        flex-shrink: 0;
+      }
+
+      .score-donut span {
+        font-size: 1.35rem;
+      }
+
+      .score-info {
+        font-size: 0.82rem;
+        color: var(--ink-soft);
+      }
+
+      .score-list {
+        margin-top: 0.7rem;
+        display: grid;
+        gap: 0.45rem;
+      }
+
+      .score-item {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.78rem;
+        color: var(--ink-soft);
+      }
+
+      .score-item strong {
+        color: var(--ink);
+      }
+
+      .score-bar {
+        margin-top: 0.3rem;
+        border-radius: 999px;
+        height: 4px;
+        background: rgba(24, 24, 27, 0.9);
+        overflow: hidden;
+      }
+
+      .score-bar span {
+        display: block;
+        height: 100%;
+        width: 0;
+        border-radius: 999px;
+        background: linear-gradient(
+          90deg,
+          rgba(34, 197, 94, 0.9),
+          rgba(190, 242, 100, 1)
+        );
+        transition: width 0.6s ease-out;
+      }
+
+      .score-card.is-active .score-bar span {
+        width: var(--score, 92%);
+      }
+
+      .comparison-card {
+        border-radius: var(--radius-lg);
+        padding: 1rem 1.1rem;
+        border: 1px solid var(--border-subtle);
+        background: rgba(15, 23, 42, 0.96);
+        box-shadow: var(--shadow-subtle);
+        overflow-x: auto;
+      }
+
+      .comparison-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.78rem;
+      }
+
+      .comparison-table thead {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        color: var(--logic);
+      }
+
+      .comparison-table th,
+      .comparison-table td {
+        padding: 0.45rem 0.55rem;
+        border-bottom: 1px solid rgba(31, 41, 55, 1);
+        text-align: left;
+        white-space: nowrap;
+      }
+
+      .comparison-table th:first-child,
+      .comparison-table td:first-child {
+        position: sticky;
+        left: 0;
+        background: rgba(15, 23, 42, 0.98);
+      }
+
+      .comparison-table tbody tr:hover {
+        background: linear-gradient(
+          90deg,
+          rgba(15, 23, 42, 0.96),
+          rgba(15, 23, 42, 0.8)
+        );
+      }
+
+      .badge-yes {
+        border-radius: 999px;
+        padding: 0.06rem 0.45rem;
+        border: 1px solid rgba(34, 197, 94, 0.8);
+        color: #bbf7d0;
+        background: rgba(22, 163, 74, 0.18);
+      }
+
+      .badge-partial {
+        border-radius: 999px;
+        padding: 0.06rem 0.45rem;
+        border: 1px solid rgba(234, 179, 8, 0.9);
+        color: #fef9c3;
+        background: rgba(202, 138, 4, 0.18);
+      }
+
+      .badge-no {
+        border-radius: 999px;
+        padding: 0.06rem 0.45rem;
+        border: 1px solid rgba(248, 113, 113, 0.9);
+        color: #fee2e2;
+        background: rgba(220, 38, 38, 0.18);
+      }
+
+      /* =========================================================
+         9. CTA
+         ========================================================= */
+
+      .cta-section {
+        border-top: 1px solid rgba(15, 23, 42, 1);
+        padding-bottom: 3.5rem;
+      }
+
+      .cta-inner {
+        text-align: center;
+        max-width: 640px;
+        margin: 0 auto;
+      }
+
+      .cta-inner p {
+        margin-top: 0.5rem;
+        color: var(--ink-soft);
+        font-size: 0.9rem;
+      }
+
+      .cta-note {
+        margin-top: 0.7rem;
+        font-size: 0.78rem;
+        color: var(--logic);
+      }
+
+      .cta-note span.badge {
+        border-radius: 999px;
+        padding: 0.15rem 0.6rem;
+        border: 1px solid rgba(148, 163, 184, 0.7);
+        background: rgba(15, 23, 42, 0.9);
+      }
+
+      /* =========================================================
+         10. REVEAL ANIMATION HELPERS
+         ========================================================= */
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(18px);
+        transition: opacity var(--transition-med), transform var(--transition-med);
+      }
+
+      .reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.001ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.001ms !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="page">
+      <div class="bg-layer" aria-hidden="true"></div>
+
+      <!-- NAVBAR -->
+      <header class="nav">
+        <div class="container nav-inner">
+          <div class="nav-brand">
+            <div class="nav-logo"></div>
+            <div>
+              <div class="nav-title">AIBOS Nexus-Lynx</div>
+              <div class="nav-tagline">Control plane for human intent</div>
+            </div>
+          </div>
+          <nav class="nav-links" aria-label="Primary navigation">
+            <a href="#act-lifeline" class="nav-link">Lifeline</a>
+            <a href="#act-workflow" class="nav-link">Agentic workflow</a>
+            <a href="#act-proof" class="nav-link">Proof</a>
+            <a href="#act-cta" class="nav-cta">
+              <span>Start building</span>
+              <span class="arrow">↗</span>
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      <main>
+        <!-- =====================================================
+             ACT I — LIFE IS NOISY (HERO)
+             ===================================================== -->
+        <section id="act-noise" class="hero">
+          <div class="container">
+            <div class="hero-grid">
+              <div class="hero-copy reveal">
+                <div class="hero-chip-row">
+                  <div class="hero-chip">
+                    <span class="dot"></span>
+                    <span>Built by operators, not theorists</span>
+                  </div>
+                  <div class="hero-chip">
+                    <span class="dot"></span>
+                    <span>Kernel-first · Agentic · Auditable</span>
+                  </div>
+                </div>
+
+                <p class="kicker">Life is noisy. Your system doesn’t have to be.</p>
+                <h1 class="hero-title">
+                  The control plane where
+                  <span>AI works with you</span>, not instead of you.
+                </h1>
+
+                <p class="hero-subtitle">
+                  AIBOS Nexus-Lynx pulls a single lifeline through your tools, data
+                  and dashboards. You express intent once; a team of AI agents
+                  orchestrates the work, governance and proof beneath it.
+                </p>
+
+                <div class="btn-row">
+                  <button class="btn-primary">
+                    <span>Start building your control plane</span>
+                    <span class="cta-arrow">↗</span>
+                  </button>
+                  <button class="btn-secondary">
+                    <span>View kernel &amp; governance whitepaper</span>
+                    <span class="cta-arrow">⟶</span>
+                  </button>
+                </div>
+
+                <div class="hero-cta-note">
+                  <span class="badge">Human-in-the-loop by design</span>
+                  <span>93/100 governance &amp; readiness score · 10/10 kernel stability</span>
+                </div>
+              </div>
+
+              <div class="hero-visual reveal">
+                <div class="card card--photon">
+                  <div
+                    class="hero-lifeline"
+                    role="img"
+                    aria-label="A glowing lifeline connecting a human to a Nexus and existing systems"
+                  >
+                    <svg viewBox="0 0 400 300" aria-hidden="true">
+                      <path
+                        id="lifeline-path"
+                        d="M20,240 C60,180 90,160 130,190
+                           C160,210 190,220 210,200
+                           C240,170 230,130 200,120
+                           C170,110 150,80 155,60
+                           C160,40 190,30 220,50
+                           C260,75 290,110 320,130
+                           C350,150 370,190 380,230"
+                      />
+                    </svg>
+
+                    <div class="hero-lifeline-orb"></div>
+                    <div class="hero-lifeline-node nexus"></div>
+                    <div class="hero-lifeline-node stack"></div>
+
+                    <div class="hero-lifeline-label">
+                      <div style="display: flex; align-items: center; gap: 0.4rem">
+                        <span class="dot"></span>
+                        <span class="key">Lynx Lifeline</span>
+                      </div>
+                      <span style="font-size: 0.7rem">
+                        Human ↔ Orchestrator ↔ Agents ↔ Existing stack
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             ACT II — THE LIFELINE & LAYERS
+             ===================================================== -->
+        <section id="act-lifeline" class="lifeline-section">
+          <div class="container">
+            <div class="lifeline-grid">
+              <div class="reveal">
+                <p class="kicker">Control plane for human intent</p>
+                <h2 class="section-title">
+                  One thread from your hand to every system you rely on.
+                </h2>
+                <p class="section-subtitle">
+                  Nexus-Lynx doesn’t replace your warehouses, tickets or dashboards.
+                  It wraps them in a control plane that understands your intent,
+                  routes it through policy, and lets AI agents coordinate the rest.
+                </p>
+
+                <div class="lifeline-layers">
+                  <article class="layer-card">
+                    <div>
+                      <div class="layer-pill">Layer 1</div>
+                      <div class="layer-title">Human Intent Surface</div>
+                      <p class="layer-copy">
+                        Natural-language commands, playbooks and “jobs to be done”
+                        captured once, in your own words. No more translating into
+                        ten separate tools.
+                      </p>
+                      <div class="layer-chip-row">
+                        <span class="layer-chip">Command stream</span>
+                        <span class="layer-chip">Playbooks</span>
+                        <span class="layer-chip">Team-safe presets</span>
+                      </div>
+                    </div>
+                  </article>
+
+                  <article class="layer-card">
+                    <div>
+                      <div class="layer-pill">Layer 2</div>
+                      <div class="layer-title">Nexus-Lynx Control Plane</div>
+                      <p class="layer-copy">
+                        The kernel routes your intent to the right agents, enforces
+                        rules, and maintains a continuous feedback loop between
+                        human, AI and system reality.
+                      </p>
+                      <div class="layer-chip-row">
+                        <span class="layer-chip">Kernel policies</span>
+                        <span class="layer-chip">Rate &amp; safety limits</span>
+                        <span class="layer-chip">Semantic routing</span>
+                      </div>
+                    </div>
+                  </article>
+
+                  <article class="layer-card">
+                    <div>
+                      <div class="layer-pill">Layer 3</div>
+                      <div class="layer-title">Governance &amp; Proof</div>
+                      <p class="layer-copy">
+                        Every agent decision is logged, scored and explainable.
+                        Audit trails, lineage and risk rules are first-class—not
+                        bolted on.
+                      </p>
+                      <div class="layer-chip-row">
+                        <span class="layer-chip">Traceable actions</span>
+                        <span class="layer-chip">Risk scoring</span>
+                        <span class="layer-chip">Exportable reports</span>
+                      </div>
+                    </div>
+                  </article>
+
+                  <article class="layer-card">
+                    <div>
+                      <div class="layer-pill">Layer 4</div>
+                      <div class="layer-title">Existing Stack &amp; Data</div>
+                      <p class="layer-copy">
+                        Warehouses, CRMs, spreadsheets, vertical SaaS—kept as they
+                        are, now orchestrated by a shared AI nervous system that
+                        actually respects how you work.
+                      </p>
+                      <div class="layer-chip-row">
+                        <span class="layer-chip">Snowflake / BigQuery</span>
+                        <span class="layer-chip">Git, Figma, Docs</span>
+                        <span class="layer-chip">Legacy &amp; new SaaS</span>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              </div>
+
+              <div class="lifeline-graphic reveal">
+                <div class="lifeline-orbit">
+                  <div class="lifeline-orbit-header">
+                    <div>
+                      <div class="lifeline-orbit-title">
+                        Lifeline across humans, agents &amp; tools
+                      </div>
+                    </div>
+                    <div class="lifeline-orbit-pill">
+                      Orchestrated · Not fractured
+                    </div>
+                  </div>
+                  <div class="orbit-diagram">
+                    <div class="orbit-ring outer"></div>
+                    <div class="orbit-ring inner"></div>
+                    <div class="orbit-core">
+                      Human<br />Intent
+                    </div>
+
+                    <div class="orbit-node human">
+                      <span class="dot"></span>
+                      You &amp; your team
+                    </div>
+                    <div class="orbit-node agents">
+                      <span class="dot"></span>
+                      Nexus-Lynx agents
+                    </div>
+                    <div class="orbit-node systems">
+                      <span class="dot"></span>
+                      Dashboards &amp; tools
+                    </div>
+                    <div class="orbit-node data">
+                      <span class="dot"></span>
+                      Data &amp; events
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             ACT III — AGENTIC WORKFLOW HUD
+             ===================================================== -->
+        <section id="act-workflow" class="workflow-section">
+          <div class="container">
+            <p class="kicker reveal">Agentic workflow, explainable by design</p>
+            <h2 class="section-title reveal">
+              A small cast of AI agents that work like a calm, competent team.
+            </h2>
+            <p class="section-subtitle reveal">
+              You type the intent once. Lynx Orchestrator routes it across Schema
+              Guardian, Workspace Co-Pilot, Audit Sentinel and others. You see who
+              did what, when, and why—on one HUD.
+            </p>
+
+            <div class="workflow-grid">
+              <!-- Command Stream -->
+              <aside class="command-stream reveal">
+                <div class="command-label">Command stream</div>
+                <div
+                  class="command-input"
+                  aria-label="Example command typed into Nexus-Lynx"
+                >
+                  <span class="prompt"
+                    >/orchestrate month-end close across 7 entities</span
+                  >
+                  <span class="cursor"></span>
+                </div>
+                <div class="command-recent">
+                  Recently orchestrated:
+                  <div class="command-pill-row">
+                    <div class="command-pill">
+                      <span class="badge">Finance</span>
+                      <span>Unify 4 dashboards into one “CEO view”.</span>
+                    </div>
+                    <div class="command-pill">
+                      <span class="badge">Ops</span>
+                      <span>Detect and explain 3 recurring failure patterns.</span>
+                    </div>
+                    <div class="command-pill">
+                      <span class="badge">Data</span>
+                      <span>Propose a safer schema change for growth.</span>
+                    </div>
+                  </div>
+                </div>
+              </aside>
+
+              <!-- HUD -->
+              <section class="hud reveal" aria-label="Agentic workflow HUD">
+                <header class="hud-header">
+                  <div class="hud-title">
+                    Nexus-Lynx Agentic Board · Live coordination
+                  </div>
+                  <div class="hud-pill">Human-in-the-loop · 100% logged</div>
+                </header>
+                <div class="hud-body">
+                  <svg
+                    class="hud-connections"
+                    viewBox="0 0 100 100"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M50 52 L20 22"
+                      data-connection="lynx-schema"
+                    ></path>
+                    <path
+                      d="M50 52 L20 80"
+                      data-connection="lynx-workspace"
+                    ></path>
+                    <path d="M50 52 L82 20" data-connection="lynx-audit"></path>
+                    <path
+                      d="M50 52 L82 76"
+                      data-connection="lynx-knowledge"
+                    ></path>
+                    <path d="M50 52 L50 92" data-connection="lynx-risk"></path>
+                  </svg>
+
+                  <!-- Orchestrator -->
+                  <article
+                    class="agent-node orchestrator"
+                    style="--level: 96%"
+                  >
+                    <div class="agent-role">Agent · Orchestrator</div>
+                    <div class="agent-name">Lynx Orchestrator</div>
+                    <div class="agent-meta">
+                      <div class="agent-status">
+                        <span class="dot"></span>
+                        <span>Stable</span>
+                      </div>
+                      <div class="agent-score">Impact: 96</div>
+                    </div>
+                    <div class="agent-action">
+                      Fan-out workload, merge results and show only what matters
+                      to the human.
+                    </div>
+                    <div class="agent-bar"><span></span></div>
+                  </article>
+
+                  <!-- Schema Guardian -->
+                  <article class="agent-node schema" style="--level: 90%">
+                    <div class="agent-role">Agent · Guardian</div>
+                    <div class="agent-name">Schema Guardian</div>
+                    <div class="agent-meta">
+                      <div class="agent-status">
+                        <span class="dot"></span>
+                        <span>Watching 12 tables</span>
+                      </div>
+                      <div class="agent-score">Health: 90</div>
+                    </div>
+                    <div class="agent-action">
+                      Simulates changes, flags 3 risky fields, proposes safer
+                      migrations.
+                    </div>
+                    <div class="agent-bar"><span></span></div>
+                  </article>
+
+                  <!-- Workspace Co-Pilot -->
+                  <article class="agent-node workspace" style="--level: 88%">
+                    <div class="agent-role">Agent · Companion</div>
+                    <div class="agent-name">Workspace Co-Pilot</div>
+                    <div class="agent-meta">
+                      <div class="agent-status">
+                        <span class="dot"></span>
+                        <span>3 views updated</span>
+                      </div>
+                      <div class="agent-score">Clarity: 88</div>
+                    </div>
+                    <div class="agent-action">
+                      Re-threads noise into an ordered day view with only 6
+                      decisions to make.
+                    </div>
+                    <div class="agent-bar"><span></span></div>
+                  </article>
+
+                  <!-- Audit Sentinel -->
+                  <article class="agent-node audit" style="--level: 94%">
+                    <div class="agent-role">Agent · Sentinel</div>
+                    <div class="agent-name">Audit Sentinel</div>
+                    <div class="agent-meta">
+                      <div class="agent-status">
+                        <span class="dot"></span>
+                        <span>Trace ready</span>
+                      </div>
+                      <div class="agent-score">Coverage: 94</div>
+                    </div>
+                    <div class="agent-action">
+                      Writes a human-readable story of what happened, who agreed
+                      and why.
+                    </div>
+                    <div class="agent-bar"><span></span></div>
+                  </article>
+
+                  <!-- Knowledge Cartographer -->
+                  <article class="agent-node knowledge" style="--level: 89%">
+                    <div class="agent-role">Agent · Cartographer</div>
+                    <div class="agent-name">Knowledge Cartographer</div>
+                    <div class="agent-meta">
+                      <div class="agent-status">
+                        <span class="dot"></span>
+                        <span>Mapping 18 systems</span>
+                      </div>
+                      <div class="agent-score">Context: 89</div>
+                    </div>
+                    <div class="agent-action">
+                      Keeps a live map of where truth lives across tools and
+                      teams.
+                    </div>
+                    <div class="agent-bar"><span></span></div>
+                  </article>
+
+                  <!-- Risk & Ethics Monitor -->
+                  <article class="agent-node risk" style="--level: 92%">
+                    <div class="agent-role">Agent · Ethics</div>
+                    <div class="agent-name">Risk &amp; Ethics Monitor</div>
+                    <div class="agent-meta">
+                      <div class="agent-status">
+                        <span class="dot"></span>
+                        <span>All green</span>
+                      </div>
+                      <div class="agent-score">Trust: 92</div>
+                    </div>
+                    <div class="agent-action">
+                      Scores every action against policy and keeps an eye on
+                      drift.
+                    </div>
+                    <div class="agent-bar"><span></span></div>
+                  </article>
+                </div>
+              </section>
+
+              <!-- Outcomes -->
+              <aside class="workflow-outcomes">
+                <article class="outcome-card reveal">
+                  <div class="outcome-label">Surface · Life Workspace</div>
+                  <div class="outcome-title">“Good morning, your day is in rhythm.”</div>
+                  <p class="outcome-copy">
+                    A single view for you and your team, summarising what the
+                    agents did overnight, what changed in the stack, and where
+                    your attention is truly needed.
+                  </p>
+                  <div class="outcome-meta">
+                    <span class="badge">3 items need decisions</span>
+                    <span>All systems synced · 0 red flags</span>
+                  </div>
+                </article>
+
+                <article class="outcome-card reveal">
+                  <div class="outcome-label">Surface · Audit Room</div>
+                  <div class="outcome-title">Proof on demand, not after the fact.</div>
+                  <p class="outcome-copy">
+                    Every orchestration generates a narrative trace—what intent
+                    was expressed, which agents acted, which data moved, and
+                    where sign-off happened.
+                  </p>
+                  <div class="outcome-meta">
+                    <span class="badge">Export proof of work</span>
+                    <span>Ready for board, auditors &amp; regulators</span>
+                  </div>
+                </article>
+
+                <article class="outcome-card reveal">
+                  <div class="outcome-label">Surface · Architecture</div>
+                  <div class="outcome-title">From a wall of tools to a single storyline.</div>
+                  <p class="outcome-copy">
+                    Visualise your systems not as a tangle of logos, but as a
+                    clean flow from human intent to business outcomes, with
+                    agents keeping the thread unbroken.
+                  </p>
+                  <div class="outcome-meta">
+                    <span class="badge">Kernel-first</span>
+                    <span>Compatible with your current stack</span>
+                  </div>
+                </article>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             PROOF & COMPARISON
+             ===================================================== -->
+        <section id="act-proof">
+          <div class="container">
+            <p class="kicker reveal">Proof you can bring to a boardroom</p>
+            <h2 class="section-title reveal">
+              Built for operators who need both velocity and evidence.
+            </h2>
+            <p class="section-subtitle reveal">
+              Nexus-Lynx runs as a kernel you can interrogate: scores, stability,
+              coverage and readiness, with a clear comparison to how you operate
+              today.
+            </p>
+
+            <div class="proof-grid">
+              <!-- Score -->
+              <article class="score-card reveal" id="score-card">
+                <div class="score-main">
+                  <div class="score-donut">
+                    <span>93</span>
+                  </div>
+                  <div class="score-info">
+                    Governance &amp; readiness score for the AIBOS Nexus-Lynx
+                    kernel, combining stability, observability, explainability and
+                    human control.
+                  </div>
+                </div>
+
+                <div class="score-list">
+                  <div class="score-item">
+                    <span><strong>Kernel stability</strong></span>
+                    <span>10 / 10</span>
+                  </div>
+                  <div class="score-bar" style="--score: 100%">
+                    <span></span>
+                  </div>
+
+                  <div class="score-item">
+                    <span><strong>Governance &amp; auditability</strong></span>
+                    <span>9.5 / 10</span>
+                  </div>
+                  <div class="score-bar" style="--score: 95%">
+                    <span></span>
+                  </div>
+
+                  <div class="score-item">
+                    <span><strong>Agent coverage &amp; safety</strong></span>
+                    <span>9 / 10</span>
+                  </div>
+                  <div class="score-bar" style="--score: 90%">
+                    <span></span>
+                  </div>
+
+                  <div class="score-item">
+                    <span><strong>Human-in-the-loop clarity</strong></span>
+                    <span>9 / 10</span>
+                  </div>
+                  <div class="score-bar" style="--score: 90%">
+                    <span></span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Comparison -->
+              <article class="comparison-card reveal">
+                <table class="comparison-table" aria-label="Platform comparison">
+                  <thead>
+                    <tr>
+                      <th scope="col">Dimension</th>
+                      <th scope="col">AIBOS Nexus-Lynx</th>
+                      <th scope="col">Data tools</th>
+                      <th scope="col">Dashboards</th>
+                      <th scope="col">Ticketing &amp; ops</th>
+                      <th scope="col">Generic LLM chat</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Human intent as a first-class input</td>
+                      <td><span class="badge-yes">Yes</span></td>
+                      <td><span class="badge-partial">Partial</span></td>
+                      <td><span class="badge-no">No</span></td>
+                      <td><span class="badge-no">No</span></td>
+                      <td><span class="badge-partial">Partial</span></td>
+                    </tr>
+                    <tr>
+                      <td>Kernel &amp; agentic orchestration</td>
+                      <td><span class="badge-yes">Yes</span></td>
+                      <td><span class="badge-no">No</span></td>
+                      <td><span class="badge-no">No</span></td>
+                      <td><span class="badge-no">No</span></td>
+                      <td><span class="badge-no">No</span></td>
+                    </tr>
+                    <tr>
+                      <td>End-to-end trace &amp; proof of work</td>
+                      <td><span class="badge-yes">Yes</span></td>
+                      <td><span class="badge-partial">Partial</span></td>
+                      <td><span class="badge-no">No</span></td>
+                      <td><span class="badge-partial">Partial</span></td>
+                      <td><span class="badge-no">No</span></td>
+                    </tr>
+                    <tr>
+                      <td>Human-in-the-loop enforcement</td>
+                      <td><span class="badge-yes">Yes</span></td>
+                      <td><span class="badge-no">No</span></td>
+                      <td><span class="badge-no">No</span></td>
+                      <td><span class="badge-partial">Partial</span></td>
+                      <td><span class="badge-no">No</span></td>
+                    </tr>
+                    <tr>
+                      <td>Works with existing stack</td>
+                      <td><span class="badge-yes">Yes</span></td>
+                      <td><span class="badge-yes">Yes</span></td>
+                      <td><span class="badge-yes">Yes</span></td>
+                      <td><span class="badge-yes">Yes</span></td>
+                      <td><span class="badge-partial">Depends</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- =====================================================
+             FINAL CTA
+             ===================================================== -->
+        <section id="act-cta" class="cta-section">
+          <div class="container">
+            <div class="cta-inner reveal">
+              <p class="kicker">A better rhythm between you and your systems</p>
+              <h2 class="section-title">
+                Ready to design your first agentic workflow?
+              </h2>
+              <p>
+                Start with one critical journey: quarter-end close, launch
+                readiness, trust report, anything. Nexus-Lynx will help you map
+                the agents, flows and safeguards—and keep you in the loop.
+              </p>
+
+              <div class="btn-row" style="justify-content: center; margin-top: 1.2rem">
+                <button class="btn-primary">
+                  <span>Start building your control plane</span>
+                  <span class="cta-arrow">↗</span>
+                </button>
+                <button class="btn-secondary">
+                  <span>Talk to an operator who runs on Nexus</span>
+                  <span class="cta-arrow">⟶</span>
+                </button>
+              </div>
+
+              <div class="cta-note">
+                <span class="badge">Kernel-first · Agentic · Auditable</span>
+                <span> · </span>
+                <span>AI that works with you, hand-in-hand, for the long run.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- =======================================================
+         SCRIPT: SIMPLE REVEALS & ANIMATION MANIFEST
+         ======================================================= -->
+    <script>
+      // IntersectionObserver for .reveal elements
+      const revealElements = document.querySelectorAll(".reveal");
+      const observer =
+        "IntersectionObserver" in window
+          ? new IntersectionObserver(
+              (entries) => {
+                entries.forEach((entry) => {
+                  if (entry.isIntersecting) {
+                    entry.target.classList.add("is-visible");
+                    observer.unobserve(entry.target);
+                  }
+                });
+              },
+              { threshold: 0.18 }
+            )
+          : null;
+
+      if (observer) {
+        revealElements.forEach((el) => observer.observe(el));
+      } else {
+        revealElements.forEach((el) => el.classList.add("is-visible"));
+      }
+
+      // Animation manifest (declarative)
+      const animationManifest = {
+        lifeline: {
+          selector: ".hero-lifeline",
+          onLoad: (el) => {
+            requestAnimationFrame(() => {
+              el.classList.add("is-drawn");
+            });
+          },
+        },
+        hudConnections: {
+          selector: ".hud-connections",
+          onReveal: (el) => {
+            el.classList.add("is-drawn");
+            const hud = el.closest(".hud");
+            if (hud) hud.classList.add("is-active");
+          },
+        },
+        scores: {
+          selector: "#score-card",
+          onReveal: (el) => {
+            el.classList.add("is-active");
+          },
+        },
+      };
+
+      // Lifeline on load
+      window.addEventListener("load", () => {
+        const lifelineEl = document.querySelector(animationManifest.lifeline.selector);
+        if (lifelineEl) animationManifest.lifeline.onLoad(lifelineEl);
+      });
+
+      // HUD + Scores on reveal
+      const specialSelectors = [
+        animationManifest.hudConnections.selector,
+        animationManifest.scores.selector,
+      ];
+
+      if (observer) {
+        specialSelectors.forEach((selector) => {
+          const el = document.querySelector(selector);
+          if (!el) return;
+          observer.observe(el);
+        });
+      } else {
+        const hudEl = document.querySelector(animationManifest.hudConnections.selector);
+        if (hudEl) animationManifest.hudConnections.onReveal(hudEl);
+        const scoreEl = document.querySelector(animationManifest.scores.selector);
+        if (scoreEl) animationManifest.scores.onReveal(scoreEl);
+      }
+    </script>
+  </body>
+</html>

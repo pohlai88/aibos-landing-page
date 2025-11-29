@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-BOS Nexus | The Heartbeat of Intent</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+    <style>
+        /* ============================================
+           AI-BOS Artifact Layer - The Heartbeat Edition
+           ============================================ */
+        :root {
+            --canvas: #0A0A0B; /* The Void */
+            --surface: #161618; /* Graphite Glass */
+            --ink: #F2F0E9; /* Bone / Living Light */
+            --accent: #D4A373; /* Amber Ember */
+            --logic: #64748B; /* Slate Steel */
+            --glow: rgba(212, 163, 115, 0.5); /* Sentient Light */
+            --pulse-core: rgba(212, 163, 115, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+            background-color: var(--canvas);
+            color: var(--ink);
+            overflow-x: hidden;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        /* Background Noise Texture */
+        .bg-noise {
+            position: fixed;
+            inset: 0;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Photonic Borders */
+        .border-photonic {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid transparent;
+            border-radius: 0.5rem;
+        }
+
+        .border-photonic::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 0.5rem;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(242, 240, 233, 0.2) 0%, rgba(100, 116, 139, 0.1) 50%, transparent 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .border-photonic-amber {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid transparent;
+            border-radius: 0.5rem;
+        }
+
+        .border-photonic-amber::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 0.5rem;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(212, 163, 115, 0.4) 0%, rgba(212, 163, 115, 0.1) 50%, transparent 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* Metallic Text */
+        .text-metallic {
+            background: linear-gradient(180deg, #FFFFFF 0%, #F2F0E9 50%, #9CA3AF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 1.5rem 0;
+            backdrop-filter: blur(20px);
+            background: rgba(10, 10, 11, 0.7);
+            border-bottom: 1px solid rgba(242, 240, 233, 0.1);
+        }
+
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--accent);
+            letter-spacing: -0.02em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--ink);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        /* Hero Section - The Heartbeat */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 8rem 0 4rem;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+
+        .hero .kicker {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 8vw, 6.5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.04em;
+        }
+
+        .hero .subtitle {
+            font-size: clamp(1.25rem, 3vw, 1.75rem);
+            color: var(--logic);
+            margin-bottom: 3rem;
+            font-weight: 400;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* The Heartbeat Core */
+        .heartbeat-core {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 4rem auto;
+        }
+
+        .core-pulse {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--accent) 0%, rgba(212, 163, 115, 0.3) 50%, transparent 70%);
+            box-shadow: 0 0 60px rgba(212, 163, 115, 0.6), inset 0 0 30px rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(212, 163, 115, 0.4);
+            animation: heartbeat 2.4s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+        }
+
+        .core-inner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 40px rgba(212, 163, 115, 0.8), inset 0 0 20px rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--canvas);
+            font-weight: 700;
+            z-index: 2;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0.8;
+            }
+            10% {
+                transform: translate(-50%, -50%) scale(1.08);
+                opacity: 1;
+            }
+            20% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0.8;
+            }
+            30% {
+                transform: translate(-50%, -50%) scale(1.05);
+                opacity: 0.9;
+            }
+            60% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0.8;
+            }
+        }
+
+        /* Radiating Agents */
+        .agent-constellation {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .agent-node {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 2px solid var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--accent);
+            box-shadow: 0 0 30px rgba(212, 163, 115, 0.3);
+            transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        .agent-node::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--accent), transparent);
+            opacity: 0.2;
+            z-index: -1;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .agent-node:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 50px rgba(212, 163, 115, 0.6);
+        }
+
+        /* Connection Lines */
+        .connection-line {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.3;
+            transform-origin: left center;
+            pointer-events: none;
+        }
+
+        /* Living String Canvas */
+        #living-string-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        /* CTA Buttons */
+        .cta-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 3rem;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            font-family: 'Inter', sans-serif;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--canvas);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(212, 163, 115, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--ink);
+            border: 1px solid rgba(242, 240, 233, 0.2);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Section Styles */
+        section {
+            padding: 6rem 0;
+            position: relative;
+        }
+
+        .section-title {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 1rem;
+            letter-spacing: -0.03em;
+        }
+
+        .section-subtitle {
+            font-size: 1.25rem;
+            color: var(--logic);
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto 4rem;
+        }
+
+        /* Philosophy Cards */
+        .philosophy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+
+        .philosophy-card {
+            padding: 2.5rem;
+            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .philosophy-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .philosophy-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .philosophy-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--accent);
+        }
+
+        .philosophy-text {
+            color: var(--logic);
+            line-height: 1.7;
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 4rem;
+        }
+
+        .feature-card {
+            padding: 2rem;
+        }
+
+        .feature-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            color: var(--ink);
+        }
+
+        .feature-description {
+            color: var(--logic);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Footer */
+        footer {
+            padding: 4rem 0 2rem;
+            border-top: 1px solid rgba(242, 240, 233, 0.1);
+            margin-top: 6rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .footer-section a {
+            color: var(--logic);
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.5rem;
+            transition: color 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .footer-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .footer-section a:hover {
+            color: var(--accent);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(242, 240, 233, 0.1);
+            color: var(--logic);
+            font-size: 0.875rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Magnetic Effect */
+        .magnetic {
+            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero {
+                padding: 6rem 0 3rem;
+            }
+
+            .cta-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .heartbeat-core {
+                width: 150px;
+                height: 150px;
+            }
+
+            .core-pulse {
+                width: 100px;
+                height: 100px;
+            }
+
+            .core-inner {
+                width: 60px;
+                height: 60px;
+                font-size: 0.6rem;
+            }
+        }
+
+        /* Pulse Rings */
+        .pulse-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 1px solid rgba(212, 163, 115, 0.3);
+            border-radius: 50%;
+            animation: pulseRing 2.4s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+        }
+
+        @keyframes pulseRing {
+            0% {
+                width: 140px;
+                height: 140px;
+                opacity: 0.8;
+            }
+            100% {
+                width: 300px;
+                height: 300px;
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-noise">
+    <!-- Navigation -->
+    <nav>
+        <div class="container">
+            <div class="logo">AI-BOS</div>
+            <ul class="nav-links">
+                <li><a href="#heartbeat">Heartbeat</a></li>
+                <li><a href="#philosophy">Philosophy</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section - The Heartbeat -->
+    <section class="hero" id="heartbeat">
+        <canvas id="living-string-canvas"></canvas>
+        <div class="hero-content">
+            <span class="kicker">The Heartbeat of Intent</span>
+            <h1 class="text-metallic">You Are the Pulse</h1>
+            <p class="subtitle">Every agent, every system, every workflow—they all beat in rhythm with your intent. This is not automation. This is life.</p>
+            
+            <!-- The Heartbeat Core -->
+            <div class="heartbeat-core">
+                <div class="pulse-ring"></div>
+                <div class="pulse-ring" style="animation-delay: 0.8s;"></div>
+                <div class="pulse-ring" style="animation-delay: 1.6s;"></div>
+                <div class="core-pulse"></div>
+                <div class="core-inner">YOU</div>
+                
+                <!-- Radiating Agents -->
+                <div class="agent-constellation">
+                    <div class="agent-node" style="top: -20%; left: 50%; transform: translateX(-50%);" data-agent="Orchestrator">ORCH</div>
+                    <div class="agent-node" style="top: 50%; left: -10%; transform: translateY(-50%);" data-agent="Guardian">GUARD</div>
+                    <div class="agent-node" style="top: 50%; right: -10%; transform: translateY(-50%);" data-agent="Sentinel">SENT</div>
+                    <div class="agent-node" style="bottom: -20%; left: 50%; transform: translateX(-50%);" data-agent="Cartographer">CART</div>
+                    <div class="agent-node" style="top: 15%; left: 15%;" data-agent="Architect">ARCH</div>
+                    <div class="agent-node" style="top: 15%; right: 15%;" data-agent="Coder">CODE</div>
+                    <div class="agent-node" style="bottom: 15%; left: 15%;" data-agent="Auditor">AUDIT</div>
+                    <div class="agent-node" style="bottom: 15%; right: 15%;" data-agent="Mapper">MAP</div>
+                </div>
+            </div>
+
+            <div class="cta-group">
+                <a href="#philosophy" class="btn btn-primary">Feel the Pulse</a>
+                <a href="#features" class="btn btn-secondary">See How It Works</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Philosophy Section -->
+    <section id="philosophy">
+        <div class="container">
+            <h2 class="section-title text-metallic">The Philosophy of the Heartbeat</h2>
+            <p class="section-subtitle">When you understand that you are the center, everything else becomes clear.</p>
+            
+            <div class="philosophy-grid">
+                <div class="philosophy-card border-photonic">
+                    <span class="philosophy-icon">💓</span>
+                    <h3 class="philosophy-title">You Are the Pulse</h3>
+                    <p class="philosophy-text">Not a user. Not a customer. You are the living center. Every agent, every system, every workflow—they all beat in rhythm with your intent. The heartbeat never stops.</p>
+                </div>
+                <div class="philosophy-card border-photonic">
+                    <span class="philosophy-icon">🌊</span>
+                    <h3 class="philosophy-title">They Radiate Outward</h3>
+                    <p class="philosophy-text">Like a heartbeat sends blood through veins, your intent sends agents into the world. They act, they learn, they return. The cycle is infinite, purposeful, alive.</p>
+                </div>
+                <div class="philosophy-card border-photonic">
+                    <span class="philosophy-icon">🔗</span>
+                    <h3 class="philosophy-title">The String Never Breaks</h3>
+                    <p class="philosophy-text">There is always a connection. A lifeline. A thread that ties every action back to your intent. This is governance. This is proof. This is the heartbeat.</p>
+                </div>
+                <div class="philosophy-card border-photonic">
+                    <span class="philosophy-icon">♾️</span>
+                    <h3 class="philosophy-title">The Loop Never Dies</h3>
+                    <p class="philosophy-text">They act. They return. They learn. They act again. Each cycle makes them wiser, more aligned, more purposeful. The heartbeat grows stronger with every beat.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features">
+        <div class="container">
+            <h2 class="section-title text-metallic">How the Heartbeat Works</h2>
+            <p class="section-subtitle">Every feature pulses with your intent. Every action returns with proof.</p>
+            
+            <div class="features-grid">
+                <div class="feature-card border-photonic">
+                    <h3 class="feature-title">The Pulse Core</h3>
+                    <p class="feature-description">You stand at the center. Your intent becomes the heartbeat. Every agent feels it, responds to it, acts on it.</p>
+                </div>
+                <div class="feature-card border-photonic">
+                    <h3 class="feature-title">Radiating Agents</h3>
+                    <p class="feature-description">Agents radiate outward like blood through arteries. They carry your intent into the world, execute tasks, gather proof.</p>
+                </div>
+                <div class="feature-card border-photonic">
+                    <h3 class="feature-title">The Living String</h3>
+                    <p class="feature-description">An unbreakable connection between you and every agent. It pulses with data, proof, and intent. Always alive, always connected.</p>
+                </div>
+                <div class="feature-card border-photonic">
+                    <h3 class="feature-title">Return with Proof</h3>
+                    <p class="feature-description">Every action returns with proof. Every decision is traceable. Every heartbeat is recorded. Governance is built-in, not bolted on.</p>
+                </div>
+                <div class="feature-card border-photonic">
+                    <h3 class="feature-title">Recursive Intelligence</h3>
+                    <p class="feature-description">Agents create agents. Each generation learns from the last. The heartbeat grows stronger, wiser, more purposeful with every cycle.</p>
+                </div>
+                <div class="feature-card border-photonic">
+                    <h3 class="feature-title">Never-Ending Loop</h3>
+                    <p class="feature-description">The cycle never stops. Act. Return. Learn. Act again. Each heartbeat makes the system more aligned with your intent.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section style="padding: 8rem 0; text-align: center;">
+        <div class="container">
+            <h2 class="section-title text-metallic" style="margin-bottom: 2rem;">Feel Your First Heartbeat</h2>
+            <p class="section-subtitle" style="margin-bottom: 3rem;">Step into the center. Become the pulse. Watch as agents radiate outward, act with purpose, and return with proof.</p>
+            <div class="cta-group">
+                <a href="#contact" class="btn btn-primary">Begin the Heartbeat</a>
+                <a href="#heartbeat" class="btn btn-secondary">See It Again</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>AI-BOS</h3>
+                    <p style="color: var(--logic); font-size: 0.9rem; line-height: 1.6;">The heartbeat of intent. The pulse of purpose. The center of everything.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Product</h3>
+                    <a href="#heartbeat">Heartbeat</a>
+                    <a href="#features">Features</a>
+                    <a href="#philosophy">Philosophy</a>
+                </div>
+                <div class="footer-section">
+                    <h3>Resources</h3>
+                    <a href="#">Documentation</a>
+                    <a href="#">API Reference</a>
+                    <a href="#">Whitepaper</a>
+                </div>
+                <div class="footer-section">
+                    <h3>Connect</h3>
+                    <a href="#">GitHub</a>
+                    <a href="#">Twitter</a>
+                    <a href="#">Discord</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 AI-BOS. Built with heartbeat. Designed for life.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Living String Canvas Animation
+        const canvas = document.getElementById('living-string-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+        
+        let time = 0;
+        const points = 120;
+        const amplitude = 60;
+        const frequency = 0.008;
+        let mouseX = window.innerWidth / 2;
+        let mouseY = window.innerHeight / 2;
+        let mouseActive = false;
+        
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            mouseActive = true;
+        });
+        
+        window.addEventListener('mouseleave', () => {
+            mouseActive = false;
+        });
+        
+        function drawLivingString() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            const centerY = canvas.height / 2;
+            const stringPoints = [];
+            
+            // Create points that respond to mouse
+            for (let i = 0; i <= points; i++) {
+                const x = (canvas.width / points) * i;
+                let y = centerY + Math.sin((i * frequency) + time) * amplitude;
+                
+                // Mouse influence
+                if (mouseActive) {
+                    const dx = x - mouseX;
+                    const dy = y - mouseY;
+                    const dist = Math.hypot(dx, dy);
+                    const influence = Math.max(0, 1 - dist / 300);
+                    y += (mouseY - y) * influence * 0.5;
+                }
+                
+                stringPoints.push({ x, y });
+            }
+            
+            // Draw the string
+            ctx.strokeStyle = `rgba(212, 163, 115, 0.4)`;
+            ctx.lineWidth = 2;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = 'rgba(212, 163, 115, 0.3)';
+            ctx.beginPath();
+            
+            for (let i = 0; i < stringPoints.length; i++) {
+                const p = stringPoints[i];
+                if (i === 0) {
+                    ctx.moveTo(p.x, p.y);
+                } else {
+                    const prev = stringPoints[i - 1];
+                    const cx = (prev.x + p.x) / 2;
+                    const cy = (prev.y + p.y) / 2;
+                    ctx.quadraticCurveTo(prev.x, prev.y, cx, cy);
+                }
+            }
+            
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            
+            // Draw nodes along the string
+            const nodePositions = [0.2, 0.35, 0.5, 0.65, 0.8];
+            nodePositions.forEach(pos => {
+                const idx = Math.floor(stringPoints.length * pos);
+                const node = stringPoints[idx];
+                if (node) {
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, 4, 0, Math.PI * 2);
+                    ctx.fillStyle = '#D4A373';
+                    ctx.shadowBlur = 8;
+                    ctx.shadowColor = '#D4A373';
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+            });
+            
+            time += 0.04;
+            requestAnimationFrame(drawLivingString);
+        }
+        
+        drawLivingString();
+        
+        // Draw connection lines from core to agents
+        function drawConnections() {
+            const core = document.querySelector('.heartbeat-core');
+            const agents = document.querySelectorAll('.agent-node');
+            const coreRect = core.getBoundingClientRect();
+            const coreX = coreRect.left + coreRect.width / 2;
+            const coreY = coreRect.top + coreRect.height / 2;
+            
+            agents.forEach(agent => {
+                const agentRect = agent.getBoundingClientRect();
+                const agentX = agentRect.left + agentRect.width / 2;
+                const agentY = agentRect.top + agentRect.height / 2;
+                
+                // Create connection line element if it doesn't exist
+                let line = agent.querySelector('.connection-line');
+                if (!line) {
+                    line = document.createElement('div');
+                    line.className = 'connection-line';
+                    agent.appendChild(line);
+                }
+                
+                const dx = agentX - coreX;
+                const dy = agentY - coreY;
+                const distance = Math.hypot(dx, dy);
+                const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                
+                line.style.width = distance + 'px';
+                line.style.left = '50%';
+                line.style.top = '50%';
+                line.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+                line.style.transformOrigin = 'left center';
+            });
+        }
+        
+        // Update connections on resize and scroll
+        window.addEventListener('resize', drawConnections);
+        window.addEventListener('scroll', drawConnections);
+        setTimeout(drawConnections, 100);
+        
+        // Magnetic Effect for Interactive Elements
+        const magneticElements = document.querySelectorAll('.btn, .philosophy-card, .feature-card, .agent-node');
+        
+        magneticElements.forEach(el => {
+            el.addEventListener('mousemove', (e) => {
+                const rect = el.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                
+                const moveX = x * 0.15;
+                const moveY = y * 0.15;
+                
+                el.style.transform = `translate(${moveX}px, ${moveY}px)`;
+            });
+            
+            el.addEventListener('mouseleave', () => {
+                el.style.transform = '';
+            });
+        });
+        
+        // GSAP Scroll Animations
+        gsap.registerPlugin(ScrollTrigger);
+        
+        gsap.utils.toArray('.philosophy-card, .feature-card').forEach((el, i) => {
+            gsap.from(el, {
+                scrollTrigger: {
+                    trigger: el,
+                    start: 'top 80%',
+                    end: 'top 20%',
+                    toggleActions: 'play none none reverse'
+                },
+                opacity: 0,
+                y: 50,
+                duration: 0.8,
+                delay: i * 0.1,
+                ease: 'cubic-bezier(0.25, 0.8, 0.25, 1)'
+            });
+        });
+        
+        // Animate agents appearing
+        gsap.from('.agent-node', {
+            opacity: 0,
+            scale: 0,
+            duration: 1,
+            delay: 0.5,
+            stagger: 0.1,
+            ease: 'back.out(1.7)'
+        });
+        
+        // Smooth Scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

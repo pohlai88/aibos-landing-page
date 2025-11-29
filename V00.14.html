@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-BOS NEXUS-LYNX | The Sovereign Kernel</title>
+    
+    <!-- Fonts: Inter & Space Grotesk for that high-tech feel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Space Grotesk', 'monospace'],
+                    },
+                    colors: {
+                        lynx: {
+                            black: '#050507',
+                            void: '#0a0a0f',
+                            gold: '#FFD700',
+                            goldDim: '#998100',
+                            cyan: '#00F0FF',
+                            cyanDim: '#005f66',
+                        }
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050507; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FFD700; 
+        }
+
+        body {
+            background-color: #050507;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-panel {
+            background: rgba(10, 10, 15, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .glass-panel-active {
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.1);
+        }
+
+        /* Glitch Text Effect for Headers */
+        .glitch-text {
+            position: relative;
+        }
+        
+        /* Animated Gradient Text */
+        .text-gradient-gold {
+            background: linear-gradient(to right, #FFD700, #FDB931, #FFD700);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shine 3s linear infinite;
+        }
+
+        @keyframes shine {
+            to {
+                background-position: 200% center;
+            }
+        }
+
+        /* Canvas z-index to stay behind */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        /* Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Grid Background Pattern */
+        .cyber-grid {
+            background-image: linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 10%, rgba(0,0,0,0) 90%);
+        }
+
+        .code-block {
+            font-family: 'Space Grotesk', monospace;
+            background: rgba(0,0,0,0.6);
+            border-left: 2px solid #FFD700;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-lynx-gold selection:text-black">
+
+    <!-- 3D Background -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 px-6 py-6 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2 group cursor-pointer">
+                <div class="w-2 h-8 bg-lynx-gold group-hover:h-10 transition-all duration-300 shadow-[0_0_10px_#FFD700]"></div>
+                <span class="font-mono font-bold tracking-widest text-lg uppercase">Nexus<span class="text-lynx-gold">Lynx</span></span>
+            </div>
+            <div class="hidden md:flex gap-8 text-sm font-mono tracking-wide text-gray-400">
+                <a href="#architecture" class="hover:text-lynx-cyan transition-colors">ARCHITECTURE</a>
+                <a href="#governance" class="hover:text-lynx-cyan transition-colors">GOVERNANCE</a>
+                <a href="#mcp" class="hover:text-lynx-cyan transition-colors">MCP PROTOCOL</a>
+                <button class="px-4 py-2 border border-lynx-gold/30 text-lynx-gold hover:bg-lynx-gold hover:text-black transition-all duration-300">
+                    ACCESS KERNEL
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="min-h-screen flex flex-col justify-center items-center relative px-6">
+        <div class="absolute inset-0 cyber-grid z-[-1] pointer-events-none"></div>
+        
+        <div class="max-w-5xl w-full text-center z-10">
+            <div class="inline-block mb-4 px-3 py-1 border border-lynx-cyan/30 rounded-full bg-lynx-cyan/5 backdrop-blur-sm reveal">
+                <span class="font-mono text-xs text-lynx-cyan tracking-[0.2em]">SYSTEM STATUS: ZERO DRIFT</span>
+            </div>
+            
+            <h1 class="text-6xl md:text-8xl font-bold tracking-tighter mb-6 reveal" style="transition-delay: 100ms;">
+                THE SOVEREIGN<br>
+                <span class="text-gradient-gold">MIND OF AI</span>
+            </h1>
+            
+            <p class="text-xl md:text-2xl text-gray-400 max-w-2xl mx-auto mb-10 font-light reveal" style="transition-delay: 200ms;">
+                The first constitutional kernel for Agentic Intelligence. 
+                Governed by MCP. Secured by GRCD.
+            </p>
+
+            <div class="flex flex-col md:flex-row gap-4 justify-center items-center reveal" style="transition-delay: 300ms;">
+                <button class="group relative px-8 py-4 bg-transparent overflow-hidden">
+                    <div class="absolute inset-0 w-full h-full bg-lynx-gold/10 transform skew-x-12 group-hover:bg-lynx-gold/20 transition-all"></div>
+                    <div class="absolute bottom-0 left-0 w-full h-[1px] bg-lynx-gold"></div>
+                    <div class="absolute top-0 right-0 w-full h-[1px] bg-lynx-gold"></div>
+                    <span class="font-mono font-bold text-lynx-gold relative z-10 tracking-widest group-hover:tracking-[0.2em] transition-all">INITIALIZE KERNEL v4</span>
+                </button>
+                <a href="#architecture" class="text-sm font-mono text-gray-500 hover:text-white transition-colors flex items-center gap-2">
+                    EXPLORE SPECS <span class="text-xl">↓</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-50 animate-bounce">
+            <div class="w-[1px] h-10 bg-gradient-to-b from-transparent via-lynx-cyan to-transparent"></div>
+            <span class="text-[10px] font-mono tracking-widest">SCROLL TO CONNECT</span>
+        </div>
+    </section>
+
+    <!-- SECTION 2: THE GRCD ARCHITECTURE -->
+    <section id="architecture" class="min-h-screen py-24 relative flex items-center">
+        <div class="max-w-7xl mx-auto px-6 w-full grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+            
+            <!-- Content -->
+            <div class="reveal">
+                <h2 class="text-sm font-mono text-lynx-cyan mb-4 tracking-widest">// ARCHITECTURE // GRCD-KERNEL</h2>
+                <h3 class="text-4xl md:text-5xl font-bold mb-6">Order from Chaos.</h3>
+                <p class="text-gray-400 text-lg mb-8 leading-relaxed">
+                    Nexus-Lynx is not just an API. It is a <span class="text-white font-semibold">Constitutional Authority</span>. 
+                    Unlike traditional AI wrappers that hallucinate and drift, the Lynx Kernel enforces strict governance at every boundary.
+                </p>
+                
+                <div class="space-y-6">
+                    <div class="glass-panel p-6 rounded-lg hover:border-lynx-cyan/50 transition-colors group">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h4 class="text-xl font-bold mb-2 group-hover:text-lynx-cyan transition-colors">Directory Enforcement</h4>
+                                <p class="text-sm text-gray-500">Anti-drift file structures. Agents cannot write code outside the constitutional tree.</p>
+                            </div>
+                            <span class="font-mono text-xs text-lynx-cyan border border-lynx-cyan/30 px-2 py-1">SEC-04</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-6 rounded-lg hover:border-lynx-gold/50 transition-colors group">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h4 class="text-xl font-bold mb-2 group-hover:text-lynx-gold transition-colors">Dependency Matrix</h4>
+                                <p class="text-sm text-gray-500">Strict version pinning. No rogue packages. No supply chain attacks.</p>
+                            </div>
+                            <span class="font-mono text-xs text-lynx-gold border border-lynx-gold/30 px-2 py-1">SEC-05</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visualization -->
+            <div class="relative reveal delay-200">
+                <!-- Abstract UI representation of the Kernel -->
+                <div class="glass-panel p-1 rounded-xl relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-lynx-cyan via-lynx-gold to-lynx-cyan animate-pulse"></div>
+                    <div class="bg-lynx-black/80 p-6 rounded-lg font-mono text-xs md:text-sm overflow-hidden">
+                        <div class="flex gap-2 mb-4 border-b border-gray-800 pb-2">
+                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                            <span class="ml-auto text-gray-600">kernel.mcp.ts</span>
+                        </div>
+                        <div class="space-y-1 text-gray-400">
+                            <p><span class="text-purple-400">import</span> { <span class="text-yellow-300">Kernel</span> } <span class="text-purple-400">from</span> <span class="text-green-400">'@ai-bos/nexus'</span>;</p>
+                            <p>&nbsp;</p>
+                            <p><span class="text-gray-500">// Initialize Constitutional Authority</span></p>
+                            <p><span class="text-purple-400">const</span> lynx = <span class="text-purple-400">new</span> <span class="text-yellow-300">Kernel</span>({</p>
+                            <p class="pl-4">mode: <span class="text-green-400">'STRICT_GOVERNANCE'</span>,</p>
+                            <p class="pl-4">policy: <span class="text-blue-400">GRCD_v4</span>,</p>
+                            <p class="pl-4">mcp: {</p>
+                            <p class="pl-8">manifest: <span class="text-green-400">true</span>,</p>
+                            <p class="pl-8">drift_protection: <span class="text-lynx-gold animate-pulse">"ACTIVE"</span></p>
+                            <p class="pl-4">}</p>
+                            <p>});</p>
+                            <p>&nbsp;</p>
+                            <p><span class="text-gray-500">// > System Ready. </span></p>
+                            <p><span class="text-lynx-cyan">// > Eyes Open.</span></p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Decorative Elements -->
+                <div class="absolute -top-10 -right-10 w-40 h-40 bg-lynx-cyan/20 rounded-full blur-3xl z-[-1]"></div>
+                <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-lynx-gold/10 rounded-full blur-3xl z-[-1]"></div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- SECTION 3: MCP PROTOCOL -->
+    <section id="mcp" class="min-h-screen py-24 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-20 reveal">
+                <h2 class="text-sm font-mono text-lynx-gold mb-4 tracking-widest">// PROTOCOL // INTEROPERABILITY</h2>
+                <h3 class="text-4xl md:text-6xl font-bold">The Universal Language.</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="glass-panel p-8 rounded-2xl reveal group hover:transform hover:-translate-y-2 transition-all duration-500">
+                    <div class="w-12 h-12 bg-lynx-gold/10 rounded-lg flex items-center justify-center mb-6 group-hover:bg-lynx-gold/20 transition-colors">
+                        <svg class="w-6 h-6 text-lynx-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                    </div>
+                    <h4 class="text-xl font-bold mb-3">Model Context Protocol</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Standardized connection for every agent. Engines connect via manifests, not chaotic API calls.
+                    </p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="glass-panel p-8 rounded-2xl reveal delay-100 group hover:transform hover:-translate-y-2 transition-all duration-500">
+                    <div class="w-12 h-12 bg-lynx-cyan/10 rounded-lg flex items-center justify-center mb-6 group-hover:bg-lynx-cyan/20 transition-colors">
+                        <svg class="w-6 h-6 text-lynx-cyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h4 class="text-xl font-bold mb-3">Immutable Audit</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Every action is hash-chained. Security is not an afterthought; it is mathematically guaranteed.
+                    </p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="glass-panel p-8 rounded-2xl reveal delay-200 group hover:transform hover:-translate-y-2 transition-all duration-500">
+                    <div class="w-12 h-12 bg-purple-500/10 rounded-lg flex items-center justify-center mb-6 group-hover:bg-purple-500/20 transition-colors">
+                        <svg class="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    </div>
+                    <h4 class="text-xl font-bold mb-3">Vibe Coding Compatible</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Designed for LLM Agents. The GRCD template ensures your AI writes code that actually runs.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-gray-800 bg-lynx-black relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 py-16 grid grid-cols-1 md:grid-cols-4 gap-12 relative z-10">
+            <div class="md:col-span-2">
+                <span class="font-mono font-bold tracking-widest text-2xl uppercase block mb-6">Nexus<span class="text-lynx-gold">Lynx</span></span>
+                <p class="text-gray-500 max-w-sm mb-6">
+                    The sovereign operating system for the agentic future. 
+                    Building the Fortune 500 standard for AI governance.
+                </p>
+                <div class="flex gap-4">
+                    <div class="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center hover:bg-lynx-gold hover:text-black transition-colors cursor-pointer">X</div>
+                    <div class="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center hover:bg-lynx-cyan hover:text-black transition-colors cursor-pointer">Gh</div>
+                    <div class="w-8 h-8 rounded-full bg-gray-800 flex items-center justify-center hover:bg-white hover:text-black transition-colors cursor-pointer">In</div>
+                </div>
+            </div>
+            
+            <div>
+                <h5 class="font-mono text-white mb-4">PLATFORM</h5>
+                <ul class="space-y-2 text-sm text-gray-500">
+                    <li class="hover:text-lynx-cyan cursor-pointer transition-colors">Kernel v4.0.0</li>
+                    <li class="hover:text-lynx-cyan cursor-pointer transition-colors">MCP Registry</li>
+                    <li class="hover:text-lynx-cyan cursor-pointer transition-colors">Audit Chains</li>
+                    <li class="hover:text-lynx-cyan cursor-pointer transition-colors">Compliance</li>
+                </ul>
+            </div>
+
+            <div>
+                <h5 class="font-mono text-white mb-4">LEGAL</h5>
+                <ul class="space-y-2 text-sm text-gray-500">
+                    <li class="hover:text-lynx-gold cursor-pointer transition-colors">Privacy Policy</li>
+                    <li class="hover:text-lynx-gold cursor-pointer transition-colors">Terms of Service</li>
+                    <li class="hover:text-lynx-gold cursor-pointer transition-colors">SOC2 Report</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="border-t border-gray-800 py-6 text-center text-xs font-mono text-gray-600">
+            &copy; 2025 AI-BOS NEXUS INC. // ALL RIGHTS RESERVED // ZERO DRIFT
+        </div>
+        
+        <!-- Subtle Glow Footer -->
+        <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-1 bg-gradient-to-r from-transparent via-lynx-gold to-transparent opacity-30"></div>
+    </footer>
+
+    <!-- Three.js Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('bg-canvas');
+            
+            // --- THREE.JS SETUP ---
+            const scene = new THREE.Scene();
+            // Fog for depth
+            scene.fog = new THREE.FogExp2(0x050507, 0.002);
+
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 30;
+
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+
+            // --- PARTICLES: THE NEURAL CORTEX ---
+            const particleCount = 2000; // Dense cloud
+            const geometry = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            const colors = new Float32Array(particleCount * 3);
+            const sizes = new Float32Array(particleCount);
+
+            const color1 = new THREE.Color('#00F0FF'); // Cyan
+            const color2 = new THREE.Color('#FFD700'); // Gold
+
+            // Create a "Brain/Lynx" shape using math
+            // We'll combine a sphere (cortex) with some "spikes" (ears/whiskers) 
+            for (let i = 0; i < particleCount; i++) {
+                // Base Sphere
+                const radius = 10 + Math.random() * 2;
+                const theta = THREE.MathUtils.randFloatSpread(360); 
+                const phi = THREE.MathUtils.randFloatSpread(360); 
+
+                let x = radius * Math.sin(theta) * Math.cos(phi);
+                let y = radius * Math.sin(theta) * Math.sin(phi);
+                let z = radius * Math.cos(theta);
+
+                // Morph shape: Flatten bottom slightly, widen top (cat head shape subtle hint)
+                x *= 1.2; // Widen
+                if (y < 0) y *= 0.8; // Flatten chin
+
+                // Add "Ears" (clusters of points at top corners)
+                if (Math.random() > 0.85) {
+                    const side = Math.random() > 0.5 ? 1 : -1;
+                    x = (8 + Math.random() * 4) * side;
+                    y = 8 + Math.random() * 6;
+                    z = (Math.random() - 0.5) * 5;
+                }
+
+                positions[i * 3] = x;
+                positions[i * 3 + 1] = y;
+                positions[i * 3 + 2] = z;
+
+                // Color logic: Core is Cyan, Edges are Gold
+                const dist = Math.sqrt(x*x + y*y + z*z);
+                const mixedColor = color1.clone().lerp(color2, dist / 20);
+                
+                colors[i * 3] = mixedColor.r;
+                colors[i * 3 + 1] = mixedColor.g;
+                colors[i * 3 + 2] = mixedColor.b;
+
+                sizes[i] = Math.random() * 0.15;
+            }
+
+            geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+            geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+            // Shader Material for glowing dots
+            const material = new THREE.PointsMaterial({
+                size: 0.15,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending
+            });
+
+            const particles = new THREE.Points(geometry, material);
+            scene.add(particles);
+
+            // --- LYNX EYES (The Watchers) ---
+            // Two glowing spheres to represent the eyes
+            function createEye(x, y, z) {
+                const eyeGeo = new THREE.SphereGeometry(0.8, 32, 32);
+                const eyeMat = new THREE.MeshBasicMaterial({ color: 0xFFD700 });
+                const eye = new THREE.Mesh(eyeGeo, eyeMat);
+                eye.position.set(x, y, z);
+                
+                // Glow sprite
+                const spriteMaterial = new THREE.SpriteMaterial({ 
+                    map: new THREE.TextureLoader().load('https://threejs.org/examples/textures/sprites/glow.png'), 
+                    color: 0xFFD700, 
+                    transparent: true, 
+                    blending: THREE.AdditiveBlending 
+                });
+                const sprite = new THREE.Sprite(spriteMaterial);
+                sprite.scale.set(4, 4, 1.0);
+                eye.add(sprite);
+                
+                return eye;
+            }
+
+            const leftEye = createEye(-4, 2, 8);
+            const rightEye = createEye(4, 2, 8);
+            const eyesGroup = new THREE.Group();
+            eyesGroup.add(leftEye);
+            eyesGroup.add(rightEye);
+            scene.add(eyesGroup);
+
+            // --- CONNECTIONS (Network Lines) ---
+            // Create lines connecting close particles for the "Neural" look
+            // NOTE: Doing this for all 2000 particles is CPU heavy, so we create a separate lower-res mesh for lines
+            const lineCount = 300;
+            const lineGeo = new THREE.BufferGeometry();
+            const linePos = [];
+            // Random subset of positions
+            for(let i=0; i<lineCount; i++) {
+                linePos.push(
+                    positions[i*3], positions[i*3+1], positions[i*3+2]
+                );
+            }
+            // We won't actually draw lines here dynamically to save performance, 
+            // instead we use a Wireframe Geometry on a low-poly sphere slightly larger than the cloud
+            const connectionGeo = new THREE.IcosahedronGeometry(11, 2);
+            const connectionMat = new THREE.MeshBasicMaterial({ 
+                color: 0x00F0FF, 
+                wireframe: true, 
+                transparent: true, 
+                opacity: 0.05 
+            });
+            const connectionMesh = new THREE.Mesh(connectionGeo, connectionMat);
+            scene.add(connectionMesh);
+
+
+            // --- ANIMATION LOOP ---
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetX = 0;
+            let targetY = 0;
+
+            const windowHalfX = window.innerWidth / 2;
+            const windowHalfY = window.innerHeight / 2;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX - windowHalfX) * 0.05;
+                mouseY = (event.clientY - windowHalfY) * 0.05;
+            });
+
+            // Reveal canvas smoothly
+            setTimeout(() => {
+                canvas.style.opacity = 1;
+            }, 500);
+
+            const clock = new THREE.Clock();
+
+            function animate() {
+                requestAnimationFrame(animate);
+
+                const time = clock.getElapsedTime();
+
+                targetX = mouseX * 0.01;
+                targetY = mouseY * 0.01;
+
+                // Rotate the "Head" based on mouse (The Watchful Guardian)
+                particles.rotation.y += 0.05 * (targetX - particles.rotation.y);
+                particles.rotation.x += 0.05 * (targetY - particles.rotation.x);
+                
+                eyesGroup.rotation.y = particles.rotation.y;
+                eyesGroup.rotation.x = particles.rotation.x;
+                
+                connectionMesh.rotation.y = particles.rotation.y;
+                connectionMesh.rotation.x = particles.rotation.x;
+                
+                // Pulse effect
+                const scale = 1 + Math.sin(time * 2) * 0.02;
+                eyesGroup.scale.set(scale, scale, scale);
+
+                // Idle rotation
+                particles.rotation.z += 0.001;
+
+                renderer.render(scene, camera);
+            }
+
+            animate();
+
+            // --- SCROLL ANIMATION (OBSERVER) ---
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: "0px"
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.reveal').forEach(el => {
+                observer.observe(el);
+            });
+
+            // Resize Handler
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        });
+    </script>
+</body>
+</html>

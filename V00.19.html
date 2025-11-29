@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-BOS Nexus | The Agentic Genesis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        void: '#050505',
+                        panel: '#0F0F11',
+                        ember: '#D4A373', // Human/Warmth
+                        neon: '#00F0FF',  // AI/Electricity
+                        danger: '#FF2A6D'
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body { background-color: #050505; color: #F2F0E9; overflow-x: hidden; }
+        
+        /* The String (Canvas) */
+        #nexus-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none; opacity: 0.6;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(15, 15, 17, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Agent Card Styles */
+        .agent-card {
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            animation: spawn 0.6s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+            transform-origin: center;
+            opacity: 0;
+            transform: scale(0.9) translateY(20px);
+        }
+
+        @keyframes spawn {
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .spawn-line {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, #D4A373, #00F0FF);
+            transform-origin: left;
+            animation: growLine 0.5s ease forwards;
+        }
+
+        @keyframes growLine { from { width: 0; } to { width: 100%; } }
+
+        /* Scanline Effect */
+        .scanlines {
+            background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2));
+            background-size: 100% 4px;
+            position: absolute; pointer-events: none; inset: 0; z-index: 50; opacity: 0.15;
+        }
+    </style>
+</head>
+<body class="selection:bg-ember selection:text-black">
+
+    <div class="scanlines"></div>
+    <canvas id="nexus-canvas"></canvas>
+
+    <nav class="fixed top-0 w-full z-50 px-6 py-4 flex justify-between items-center border-b border-white/5 bg-void/80 backdrop-blur-md">
+        <div class="flex items-center gap-2">
+            <div class="w-2 h-2 bg-ember rounded-full animate-pulse"></div>
+            <span class="font-mono text-sm tracking-[0.2em] text-gray-400">AI-BOS <span class="text-ember">KERNEL</span></span>
+        </div>
+        <div class="hidden md:flex gap-6 font-mono text-xs text-gray-500">
+            <span>RAM: <span id="mem-usage">12</span>MB</span>
+            <span>AGENTS: <span id="agent-count">0</span> ACTIVE</span>
+            <span>MCP: <span class="text-neon">SECURE</span></span>
+        </div>
+        <button class="px-4 py-2 border border-white/10 rounded hover:bg-white/5 text-xs font-mono transition-colors">
+            ACCESS TERMINAL
+        </button>
+    </nav>
+
+    <section class="relative z-10 min-h-screen flex flex-col justify-center items-center text-center px-4 pt-20">
+        
+        <div class="max-w-4xl mx-auto mb-12">
+            <div class="inline-block px-3 py-1 mb-6 border border-ember/30 rounded-full bg-ember/10 text-ember text-xs font-mono tracking-widest uppercase">
+                Zero Drift • Full Governance
+            </div>
+            <h1 class="text-5xl md:text-8xl font-light tracking-tight mb-6 leading-[0.9]">
+                Don't Build Jenga.<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-ember to-neon font-normal">Build with Legos.</span>
+            </h1>
+            <p class="text-xl text-gray-400 max-w-2xl mx-auto font-light leading-relaxed">
+                Complexity is the enemy. AI-BOS is the <span class="text-white">Kernel</span>. 
+                We don't sell you databases. We don't sell you storage. 
+                We provide the <span class="text-ember italic">String</span> that keeps your AI tethered to your intent.
+            </p>
+        </div>
+
+        <div class="w-full max-w-6xl mx-auto relative mt-12 min-h-[600px]">
+            
+            <div class="glass rounded-t-xl border-b-0 p-4 flex items-center gap-4 max-w-2xl mx-auto relative z-20">
+                <i data-lucide="terminal" class="text-ember w-5 h-5"></i>
+                <input type="text" id="god-input" placeholder="Speak your intent (e.g., 'Analyze market trends and generate a report')..." 
+                       class="bg-transparent w-full outline-none text-neon font-mono text-sm placeholder-gray-600">
+                <div class="text-[10px] text-gray-600 font-mono hidden md:block">ENTER TO SPAWN</div>
+            </div>
+
+            <div id="spawning-pool" class="relative w-full h-[500px] border border-white/10 rounded-xl bg-void/50 backdrop-blur-sm overflow-hidden">
+                
+                <div class="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:40px_40px]"></div>
+
+                <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 flex flex-col items-center group cursor-pointer">
+                    <div class="w-24 h-24 rounded-full border border-ember/50 bg-void/90 flex items-center justify-center relative shadow-[0_0_50px_rgba(212,163,115,0.2)] transition-all group-hover:scale-110">
+                        <div class="absolute inset-0 rounded-full border border-ember/20 animate-ping opacity-20"></div>
+                        <i data-lucide="cpu" class="w-10 h-10 text-ember"></i>
+                    </div>
+                    <span class="mt-4 font-mono text-xs text-ember tracking-widest">NEXUS KERNEL</span>
+                    <span class="text-[10px] text-gray-500 font-mono">Governed by MCP</span>
+                </div>
+
+                <div id="agent-layer" class="absolute inset-0 pointer-events-none"></div>
+
+            </div>
+            
+            <div class="text-center mt-4">
+                <p class="text-xs text-gray-500 font-mono">
+                    <span class="text-neon">*</span> Live Simulation: This is how Lynx generates sub-agents recursively.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 px-6 border-t border-white/5 bg-panel">
+        <div class="max-w-5xl mx-auto grid md:grid-cols-2 gap-16 items-center">
+            <div>
+                <h2 class="text-4xl font-light mb-6">The "One Employee" Revolution.</h2>
+                <div class="space-y-6 text-gray-400 font-light text-lg">
+                    <p>
+                        I am a business executive. I am not a 50-person IT department. 
+                        I built AI-BOS because I was tired of spending <span class="text-white">$1,000</span> for what should cost <span class="text-white">$10</span>.
+                    </p>
+                    <p>
+                        Why prompt when you can just speak English? Why build a "backend" when the Kernel can self-heal?
+                    </p>
+                    <p>
+                        <strong class="text-ember">This is not automation. This is life.</strong>
+                        I say "Good Morning" to Lynx. It says "Good Morning" back, and then it reconciles my ledger, checks my SEO, and updates the database.
+                    </p>
+                </div>
+                <button class="mt-8 group flex items-center gap-3 text-ember border-b border-ember/30 pb-1 hover:border-ember transition-all">
+                    <span>Read the Whitepaper</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                </button>
+            </div>
+            <div class="relative">
+                <div class="absolute inset-0 bg-gradient-to-tr from-ember/20 to-neon/20 blur-3xl rounded-full opacity-20"></div>
+                <div class="glass p-8 rounded-xl relative">
+                    <div class="font-mono text-xs text-gray-500 mb-4 border-b border-white/10 pb-2">LYNX_MEMORY_DUMP // RECENT_CHAT</div>
+                    <div class="space-y-4 font-mono text-sm">
+                        <div class="flex gap-4">
+                            <span class="text-ember">USR:</span>
+                            <span class="text-gray-300">Good morning. How's the database health?</span>
+                        </div>
+                        <div class="flex gap-4">
+                            <span class="text-neon">LNX:</span>
+                            <div class="text-gray-400">
+                                <span class="text-green-400">[MCP_CHECK: PASS]</span><br>
+                                Good morning, Justin. Storage optimization run at 04:00 AM.<br>
+                                Reduced latency by 14%. No anomalies.<br>
+                                <span class="italic text-gray-600">// I also noticed a trend in Q3 sales data. Want to see?</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-12 text-center text-gray-600 text-xs font-mono border-t border-white/5">
+        <div class="mb-4">
+            <i data-lucide="infinity" class="w-6 h-6 mx-auto text-gray-700"></i>
+        </div>
+        <p>AI-BOS NEXUS LYNX v4.0.0</p>
+        <p>MODEL CONTEXT PROTOCOL ENABLED</p>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        /* ==========================================
+           1. THE STRING (PHYSICS ENGINE)
+           The string connects the mouse (Human Intent) 
+           to the Center Nucleus (AI Kernel).
+           ========================================== */
+        const canvas = document.getElementById('nexus-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let mouse = { x: window.innerWidth/2, y: window.innerHeight/2 };
+
+        // Center of the spawning pool (approximate)
+        let nucleus = { x: window.innerWidth/2, y: window.innerHeight/2 };
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            // Update nucleus position relative to screen
+            const pool = document.getElementById('spawning-pool');
+            if(pool) {
+                const rect = pool.getBoundingClientRect();
+                nucleus.x = rect.left + rect.width/2;
+                nucleus.y = rect.top + rect.height/2;
+            }
+        }
+        window.addEventListener('resize', resize);
+        window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+        
+        // Wait for load to get correct positions
+        window.addEventListener('load', resize);
+
+        let time = 0;
+        function animateString() {
+            ctx.clearRect(0, 0, width, height);
+            time += 0.05;
+
+            // Draw connection from Mouse to Nucleus
+            ctx.beginPath();
+            
+            // Create a curve
+            const midX = (mouse.x + nucleus.x) / 2;
+            const midY = (mouse.y + nucleus.y) / 2;
+            
+            // Add some wave noise to the string based on distance
+            const dist = Math.hypot(mouse.x - nucleus.x, mouse.y - nucleus.y);
+            const noise = Math.sin(time) * (dist * 0.05);
+
+            ctx.moveTo(mouse.x, mouse.y);
+            ctx.quadraticCurveTo(midX + noise, midY - noise, nucleus.x, nucleus.y);
+            
+            const gradient = ctx.createLinearGradient(mouse.x, mouse.y, nucleus.x, nucleus.y);
+            gradient.addColorStop(0, "rgba(212, 163, 115, 0)"); // Fade at mouse
+            gradient.addColorStop(0.5, "rgba(212, 163, 115, 0.5)"); // Ember in middle
+            gradient.addColorStop(1, "rgba(0, 240, 255, 0)"); // Fade at nucleus
+
+            ctx.strokeStyle = gradient;
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 5]); // Dashed line implies data flow
+            ctx.stroke();
+            ctx.setLineDash([]); // Reset
+
+            // Pulse effect at mouse cursor
+            ctx.beginPath();
+            ctx.arc(mouse.x, mouse.y, 4, 0, Math.PI*2);
+            ctx.fillStyle = "#D4A373";
+            ctx.fill();
+
+            requestAnimationFrame(animateString);
+        }
+        animateString();
+
+
+        /* ==========================================
+           2. AGENT SPAWNING LOGIC (Recursive AI)
+           This creates the "Live Elements"
+           ========================================== */
+        const pool = document.getElementById('agent-layer');
+        const input = document.getElementById('god-input');
+        const countSpan = document.getElementById('agent-count');
+        const memSpan = document.getElementById('mem-usage');
+        let agentCount = 0;
+
+        const agentTypes = [
+            { name: 'ARCHITECT', icon: 'compass', color: 'text-ember', border: 'border-ember' },
+            { name: 'CODER', icon: 'code', color: 'text-neon', border: 'border-neon' },
+            { name: 'AUDITOR', icon: 'shield', color: 'text-green-400', border: 'border-green-400' },
+            { name: 'DB_OPS', icon: 'database', color: 'text-purple-400', border: 'border-purple-400' }
+        ];
+
+        function createAgent(type, parentX, parentY, depth = 0) {
+            agentCount++;
+            countSpan.innerText = agentCount;
+            memSpan.innerText = 12 + (agentCount * 4); // Fake mem usage increase
+
+            const el = document.createElement('div');
+            
+            // Random position offset from parent (simulating network growth)
+            const angle = Math.random() * Math.PI * 2;
+            const distance = 80 + Math.random() * 60;
+            // If depth 0 (root), spawn from center. Else spawn from parent.
+            const startX = depth === 0 ? 50 : parentX; 
+            const startY = depth === 0 ? 50 : parentY;
+            
+            // CSS calculation for "left/top" percent
+            // We use JS for logic but CSS for transition
+            const destX = depth === 0 ? 50 + (Math.cos(angle) * 15) : parentX + (Math.cos(angle) * 15); 
+            const destY = depth === 0 ? 50 + (Math.sin(angle) * 15) : parentY + (Math.sin(angle) * 15);
+
+            el.className = `agent-card absolute p-3 glass rounded-lg border-l-2 ${type.border} w-48 flex items-center gap-3 z-20 pointer-events-auto cursor-pointer hover:bg-white/10`;
+            el.style.left = `${destX}%`;
+            el.style.top = `${destY}%`;
+            
+            // Inner HTML
+            el.innerHTML = `
+                <i data-lucide="${type.icon}" class="w-4 h-4 ${type.color}"></i>
+                <div class="flex flex-col">
+                    <span class="text-[10px] font-mono text-gray-400 leading-none">ID: ${Math.floor(Math.random()*9999)}</span>
+                    <span class="text-xs font-bold text-white tracking-wide">${type.name}</span>
+                </div>
+                <div class="absolute bottom-0 left-0 h-[2px] bg-${type.color.split('-')[1]} animate-grow w-full opacity-50"></div>
+            `;
+            
+            // Draw a connection line from parent (Center or Prev Agent) to this one
+            // ( simplified for this demo using absolute positioning relative to pool)
+
+            pool.appendChild(el);
+            lucide.createIcons();
+
+            // RECURSION: If depth is low, spawn a child agent
+            if (depth < 2 && Math.random() > 0.3) {
+                setTimeout(() => {
+                    // Pick a random sub-agent type
+                    const subType = agentTypes[Math.floor(Math.random() * agentTypes.length)];
+                    // UI indicator that it's spawning
+                    const status = document.createElement('div');
+                    status.className = "absolute -top-4 left-0 text-[9px] font-mono text-neon animate-pulse";
+                    status.innerText = "> Spawning Child...";
+                    el.appendChild(status);
+                    
+                    createAgent(subType, destX, destY, depth + 1);
+                }, 1500 + Math.random() * 1000);
+            }
+        }
+
+        // Trigger on Input
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const val = input.value;
+                if (!val) return;
+                
+                // Clear simulated input
+                input.value = "";
+                input.placeholder = "Processing Intent...";
+                
+                // Spawn Root Agent (The Architect)
+                setTimeout(() => {
+                    createAgent(agentTypes[0], 50, 50, 0);
+                    input.placeholder = "Intent Active. Agents Deployed.";
+                }, 500);
+            }
+        });
+
+        // Auto-spawn demo agents on load for effect
+        setTimeout(() => {
+           createAgent(agentTypes[0], 50, 50, 0); 
+        }, 1000);
+
+    </script>
+</body>
+</html>

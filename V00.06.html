@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-BOS | Agentic AI Workflow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* AI-BOS Artifact Layer Color System */
+        :root {
+            --canvas: #0A0A0B; /* The Void */
+            --surface: #161618; /* Graphite Glass */
+            --ink: #F2F0E9; /* Bone / Living Light */
+            --accent: #D4A373; /* Amber Ember */
+            --logic: #64748B; /* Slate Steel */
+            --glow: rgba(212, 163, 115, 0.5); /* Sentient Light */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+            background-color: var(--canvas);
+            color: var(--ink);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Background Noise Texture */
+        .bg-noise {
+            position: fixed;
+            inset: 0;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Photonic Border - Top-light gradient */
+        .border-photonic {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid transparent;
+            border-radius: 0.5rem;
+        }
+
+        .border-photonic::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 0.5rem;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(242, 240, 233, 0.2) 0%, rgba(100, 116, 139, 0.1) 50%, transparent 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .border-photonic-amber {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid transparent;
+            border-radius: 0.5rem;
+        }
+
+        .border-photonic-amber::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 0.5rem;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(212, 163, 115, 0.4) 0%, rgba(212, 163, 115, 0.1) 50%, transparent 100%);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* Metallic Text Gradient */
+        .text-metallic {
+            background: linear-gradient(180deg, #FFFFFF 0%, #F2F0E9 50%, #9CA3AF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Glassmorphism */
+        .glass {
+            background: rgba(22, 22, 24, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        /* Main Container */
+        .workflow-container {
+            position: relative;
+            min-height: 100vh;
+            padding: 2rem;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 300;
+            letter-spacing: -0.02em;
+        }
+
+        .header .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--logic);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--glow);
+            animation: pulse 2s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.2); }
+        }
+
+        /* Workflow Visualization */
+        .workflow-viz {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Agent Nodes */
+        .agent-node {
+            position: relative;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer;
+        }
+
+        .agent-node:hover {
+            transform: translateY(-2px);
+        }
+
+        .agent-node.active {
+            box-shadow: 0 0 30px var(--glow);
+        }
+
+        .agent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .agent-name {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        .agent-status {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--logic);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .agent-status.running {
+            color: var(--accent);
+        }
+
+        .agent-status.complete {
+            color: var(--logic);
+        }
+
+        .agent-progress {
+            width: 100%;
+            height: 2px;
+            background: rgba(100, 116, 139, 0.2);
+            border-radius: 1px;
+            overflow: hidden;
+            margin-top: 0.75rem;
+        }
+
+        .agent-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent) 0%, var(--glow) 100%);
+            border-radius: 1px;
+            transition: width 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            box-shadow: 0 0 8px var(--glow);
+        }
+
+        .agent-metrics {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+        }
+
+        .metric {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .metric-label {
+            font-size: 0.625rem;
+            color: var(--logic);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-value {
+            color: var(--ink);
+            font-weight: 500;
+        }
+
+        /* Lineage Graph */
+        .lineage-graph {
+            position: relative;
+            padding: 2rem;
+            min-height: 400px;
+        }
+
+        .lineage-svg {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            inset: 0;
+        }
+
+        .lineage-node {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--ink);
+            border: 1px solid rgba(242, 240, 233, 0.1);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer;
+        }
+
+        .lineage-node:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px var(--glow);
+            border-color: var(--accent);
+        }
+
+        .lineage-node.active {
+            background: var(--accent);
+            color: var(--canvas);
+            box-shadow: 0 0 30px var(--glow);
+        }
+
+        /* Command Stream */
+        .command-stream {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 600px;
+            z-index: 100;
+        }
+
+        .command-input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            background: rgba(22, 22, 24, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(212, 163, 115, 0.3);
+            border-radius: 0.5rem;
+            color: var(--ink);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.875rem;
+            outline: none;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .command-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        .command-input::placeholder {
+            color: var(--logic);
+        }
+
+        .command-hint {
+            position: absolute;
+            top: -1.5rem;
+            left: 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.625rem;
+            color: var(--logic);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* Prediction Cards */
+        .prediction-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 60vh;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .prediction-card {
+            padding: 1.25rem;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            cursor: pointer;
+        }
+
+        .prediction-card:hover {
+            transform: translateX(4px);
+        }
+
+        .prediction-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .prediction-title {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--ink);
+        }
+
+        .prediction-probability {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.875rem;
+            color: var(--logic);
+            font-weight: 600;
+        }
+
+        .prediction-description {
+            font-size: 0.75rem;
+            color: var(--logic);
+            line-height: 1.5;
+            margin-bottom: 0.75rem;
+        }
+
+        .prediction-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-execute {
+            padding: 0.5rem 1rem;
+            background: var(--accent);
+            color: var(--canvas);
+            border: none;
+            border-radius: 0.375rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .btn-execute:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px var(--glow);
+        }
+
+        .btn-execute:active {
+            transform: translateY(0);
+        }
+
+        /* Scrollbar Styling */
+        .prediction-cards::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .prediction-cards::-webkit-scrollbar-track {
+            background: rgba(100, 116, 139, 0.1);
+            border-radius: 2px;
+        }
+
+        .prediction-cards::-webkit-scrollbar-thumb {
+            background: var(--logic);
+            border-radius: 2px;
+        }
+
+        .prediction-cards::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* Magnetic Cursor Effect */
+        .magnetic {
+            transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .workflow-viz {
+                grid-template-columns: 1fr;
+            }
+
+            .command-stream {
+                width: 95%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-noise"></div>
+    
+    <div class="workflow-container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="text-metallic">Agentic AI Workflow</h1>
+            <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span>SYSTEM ACTIVE</span>
+            </div>
+        </header>
+
+        <!-- Main Workflow Visualization -->
+        <div class="workflow-viz">
+            <!-- Left: Agent Nodes -->
+            <div class="prediction-cards">
+                <div class="agent-node border-photonic active">
+                    <div class="agent-header">
+                        <div class="agent-name">Data Processor</div>
+                        <div class="agent-status running">RUNNING</div>
+                    </div>
+                    <div class="agent-progress">
+                        <div class="agent-progress-bar" style="width: 75%"></div>
+                    </div>
+                    <div class="agent-metrics">
+                        <div class="metric">
+                            <div class="metric-label">Latency</div>
+                            <div class="metric-value">142ms</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Throughput</div>
+                            <div class="metric-value">1.2K/s</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Accuracy</div>
+                            <div class="metric-value">94.7%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="agent-node border-photonic">
+                    <div class="agent-header">
+                        <div class="agent-name">Decision Engine</div>
+                        <div class="agent-status complete">COMPLETE</div>
+                    </div>
+                    <div class="agent-progress">
+                        <div class="agent-progress-bar" style="width: 100%"></div>
+                    </div>
+                    <div class="agent-metrics">
+                        <div class="metric">
+                            <div class="metric-label">Confidence</div>
+                            <div class="metric-value">87%</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Actions</div>
+                            <div class="metric-value">12</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Success</div>
+                            <div class="metric-value">11/12</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="agent-node border-photonic">
+                    <div class="agent-header">
+                        <div class="agent-name">Audit Logger</div>
+                        <div class="agent-status running">RUNNING</div>
+                    </div>
+                    <div class="agent-progress">
+                        <div class="agent-progress-bar" style="width: 45%"></div>
+                    </div>
+                    <div class="agent-metrics">
+                        <div class="metric">
+                            <div class="metric-label">Events</div>
+                            <div class="metric-value">2.4K</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Trace Depth</div>
+                            <div class="metric-value">8</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Compliance</div>
+                            <div class="metric-value">100%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Lineage Graph -->
+            <div class="lineage-graph border-photonic">
+                <svg class="lineage-svg" id="lineage-svg">
+                    <!-- Connection lines will be drawn here -->
+                </svg>
+                <div class="lineage-node active" style="top: 20%; left: 10%;" data-node="source">SRC</div>
+                <div class="lineage-node" style="top: 40%; left: 30%;" data-node="mcp1">MCP</div>
+                <div class="lineage-node" style="top: 60%; left: 50%;" data-node="mcp2">MCP</div>
+                <div class="lineage-node" style="top: 40%; left: 70%;" data-node="process">PRC</div>
+                <div class="lineage-node" style="top: 20%; left: 90%;" data-node="output">OUT</div>
+            </div>
+        </div>
+
+        <!-- Prediction Cards Stream -->
+        <div class="prediction-cards">
+            <div class="prediction-card border-photonic">
+                <div class="prediction-header">
+                    <div class="prediction-title">Optimize Supply Chain Route</div>
+                    <div class="prediction-probability">87%</div>
+                </div>
+                <div class="prediction-description">
+                    Recommended action based on current inventory levels and demand forecasts. Expected to reduce costs by 12%.
+                </div>
+                <div class="prediction-actions">
+                    <button class="btn-execute">Execute</button>
+                </div>
+            </div>
+
+            <div class="prediction-card border-photonic">
+                <div class="prediction-header">
+                    <div class="prediction-title">Risk Assessment Update</div>
+                    <div class="prediction-probability">92%</div>
+                </div>
+                <div class="prediction-description">
+                    New risk factors detected in financial portfolio. Immediate review recommended.
+                </div>
+                <div class="prediction-actions">
+                    <button class="btn-execute">Execute</button>
+                </div>
+            </div>
+
+            <div class="prediction-card border-photonic">
+                <div class="prediction-header">
+                    <div class="prediction-title">Customer Engagement Strategy</div>
+                    <div class="prediction-probability">78%</div>
+                </div>
+                <div class="prediction-description">
+                    Personalized engagement plan generated for high-value customer segment.
+                </div>
+                <div class="prediction-actions">
+                    <button class="btn-execute">Execute</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Command Stream Input -->
+    <div class="command-stream">
+        <div class="command-hint">Press Cmd+K to focus</div>
+        <input 
+            type="text" 
+            class="command-input border-photonic-amber" 
+            placeholder="Enter command or query..."
+            id="command-input"
+        >
+    </div>
+
+    <script>
+        // Living String Canvas Animation
+        const canvas = document.createElement('canvas');
+        canvas.id = 'living-string-canvas';
+        canvas.style.position = 'fixed';
+        canvas.style.top = '0';
+        canvas.style.left = '0';
+        canvas.style.width = '100%';
+        canvas.style.height = '100%';
+        canvas.style.pointerEvents = 'none';
+        canvas.style.zIndex = '0';
+        document.body.appendChild(canvas);
+
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let mouseX = canvas.width / 2;
+        let mouseY = canvas.height / 2;
+        let points = [];
+        const numPoints = 50;
+
+        // Initialize points
+        for (let i = 0; i < numPoints; i++) {
+            points.push({
+                x: (canvas.width / numPoints) * i,
+                y: canvas.height / 2,
+                vx: 0,
+                vy: 0
+            });
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Update first point to follow mouse
+            const targetX = mouseX;
+            const targetY = mouseY;
+            points[0].vx += (targetX - points[0].x) * 0.02;
+            points[0].vy += (targetY - points[0].y) * 0.02;
+            points[0].vx *= 0.9;
+            points[0].vy *= 0.9;
+            points[0].x += points[0].vx;
+            points[0].y += points[0].vy;
+
+            // Update other points with physics
+            for (let i = 1; i < points.length; i++) {
+                const prev = points[i - 1];
+                const curr = points[i];
+                
+                const dx = prev.x - curr.x;
+                const dy = prev.y - curr.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                const restLength = canvas.width / numPoints;
+                
+                if (distance > 0) {
+                    const force = (distance - restLength) * 0.1;
+                    curr.vx += (dx / distance) * force;
+                    curr.vy += (dy / distance) * force;
+                }
+                
+                curr.vx *= 0.95;
+                curr.vy *= 0.95;
+                curr.x += curr.vx;
+                curr.y += curr.vy;
+            }
+
+            // Draw string
+            ctx.strokeStyle = 'rgba(242, 240, 233, 0.6)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            for (let i = 1; i < points.length; i++) {
+                ctx.lineTo(points[i].x, points[i].y);
+            }
+            ctx.stroke();
+
+            requestAnimationFrame(animate);
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            // Reset points
+            for (let i = 0; i < numPoints; i++) {
+                points[i].x = (canvas.width / numPoints) * i;
+                points[i].y = canvas.height / 2;
+            }
+        });
+
+        animate();
+
+        // Lineage Graph Connections
+        const svg = document.getElementById('lineage-svg');
+        const nodes = document.querySelectorAll('.lineage-node');
+        
+        function drawConnections() {
+            svg.innerHTML = '';
+            const nodePositions = Array.from(nodes).map(node => {
+                const rect = node.getBoundingClientRect();
+                const svgRect = svg.getBoundingClientRect();
+                return {
+                    x: rect.left + rect.width / 2 - svgRect.left,
+                    y: rect.top + rect.height / 2 - svgRect.top,
+                    id: node.dataset.node
+                };
+            });
+
+            // Draw connections
+            const connections = [
+                [0, 1], [1, 2], [2, 3], [3, 4]
+            ];
+
+            connections.forEach(([from, to]) => {
+                const fromNode = nodePositions[from];
+                const toNode = nodePositions[to];
+                
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', fromNode.x);
+                line.setAttribute('y1', fromNode.y);
+                line.setAttribute('x2', toNode.x);
+                line.setAttribute('y2', toNode.y);
+                line.setAttribute('stroke', 'rgba(212, 163, 115, 0.3)');
+                line.setAttribute('stroke-width', '1');
+                line.setAttribute('stroke-dasharray', '4,4');
+                svg.appendChild(line);
+            });
+        }
+
+        // Draw connections on load and resize
+        window.addEventListener('load', drawConnections);
+        window.addEventListener('resize', drawConnections);
+
+        // Magnetic cursor effect
+        const magneticElements = document.querySelectorAll('.agent-node, .prediction-card, .lineage-node, .btn-execute');
+        
+        magneticElements.forEach(el => {
+            el.addEventListener('mousemove', (e) => {
+                const rect = el.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                
+                el.style.transform = `translate(${x * 0.1}px, ${y * 0.1}px)`;
+            });
+            
+            el.addEventListener('mouseleave', () => {
+                el.style.transform = '';
+            });
+        });
+
+        // Command input focus
+        const commandInput = document.getElementById('command-input');
+        document.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+                e.preventDefault();
+                commandInput.focus();
+            }
+        });
+
+        // Simulate real-time updates
+        setInterval(() => {
+            const progressBars = document.querySelectorAll('.agent-progress-bar');
+            progressBars.forEach(bar => {
+                const currentWidth = parseFloat(bar.style.width) || 0;
+                if (currentWidth < 100) {
+                    bar.style.width = Math.min(currentWidth + Math.random() * 2, 100) + '%';
+                }
+            });
+        }, 1000);
+    </script>
+</body>
+</html>
